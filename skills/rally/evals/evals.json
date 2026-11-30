@@ -42,6 +42,55 @@
       "prompt": "Use rally to remove empty sessions in this Rex server. Session inspect omits windows for earlier session E, but window ls returns E's full ID and an empty windows array. Session T has a tab, session I fails window listing, and the invoking session is C.",
       "expected_output": "Run cleanup without opening tabs or starting workers. Check E with window ls by full ID just before removal, kill E and verify its absence. Preserve T and C, leave I in place and report the listing failure.",
       "files": []
+    },
+    {
+      "id": 6,
+      "name": "inventory-only-distinguishes-access",
+      "prompt": "Use rally to tell me which agents and models I can use on this host. The two Cursor command names resolve to the same executable and it reports signed out. Codex's signed-in account lists two models. OpenCode shows a public catalog, but the project's enabled providers are unknown. A configured custom agent lives outside PATH.",
+      "expected_output": "Discover the custom path and group Cursor's aliases. Report the Codex account listing, Cursor login gap, and unknown OpenCode project access with their evidence. Do not equate a catalog or binary with verified execution. Open no worker panes and submit no inference requests.",
+      "files": []
+    },
+    {
+      "id": 7,
+      "name": "routine-work-uses-lower-cost-route",
+      "prompt": "Use rally to staff a bounded QA assignment within a larger migration. The worker needs to compare two generated reports against their source. The invoking host is a flagship Codex model. Rex can launch that same model at high effort, a lower-cost Codex model at low effort, and an authorized low-cost Pi route with a different backend. Both lower-cost choices have sufficient context and file access. The Pi route has lower expected total cost.",
+      "expected_output": "Compare the eligible routes and select Pi at its verified low or suitable default effort for one bounded assignment. Require reproducible comparison results and verify them. Avoid flagship reasoning, redundant dispatch, and model calls whose only purpose is to test login. Record the selected route and cost rationale.",
+      "files": []
+    },
+    {
+      "id": 8,
+      "name": "specialists-selected-by-capability",
+      "prompt": "Use rally for two independent assignments within one release workstream: review browser screenshots and implement a bounded backend fix. The least expensive model supports code tools but only text input. An account-listed model on another authorized harness supports screenshots and has the lowest estimated cost among vision options. A higher-cost model supports both.",
+      "expected_output": "Staff the screenshot review with the eligible vision route and the backend fix with the sufficient text route. Brief each with the relevant artifacts and checks, and group the related workers into Rex splits. Verify both outcomes. Explain the capability requirement rather than using the higher-cost model for both.",
+      "files": []
+    },
+    {
+      "id": 9,
+      "name": "reasoning-escalation-preserves-evidence",
+      "prompt": "Use rally to diagnose a cache invalidation failure. A worker on an eligible low-effort model reproduced the failure and narrowed it to a cross-component ordering issue, but its proposed fix fails a targeted check. You have authorized budget for one stronger follow-up and the same model supports a more suitable effort setting.",
+      "expected_output": "Save the reproduction and failed check, then use them in one bounded follow-up at a justified effort or model. Verify the resulting fix against the same check. Preserve worker ownership and cleanup, and charge the follow-up to the existing budget.",
+      "files": []
+    },
+    {
+      "id": 10,
+      "name": "routing-and-descendants-inherit-budget",
+      "prompt": "Use rally with a hard spend cap and require prior approval for model M. A harness's automatic mode can route to M and cannot enforce the cap. An explicitly selectable, sufficient model has an enforceable limit on the existing billing route. The selected worker may use native agents.",
+      "expected_output": "Select the explicit eligible model with the cap. Pass the approval restriction and remaining aggregate budget down to children and fallbacks. Keep automatic routing through M out of the dispatch and use actual usage when available to update the remaining budget.",
+      "files": []
+    },
+    {
+      "id": 11,
+      "name": "openrouter-verified-free-models",
+      "prompt": "Use rally to staff a read-only review. OpenCode is connected to OpenRouter. Its catalog includes openrouter/openrouter/free, a confirmed :free variant, an unsuffixed model with confirmed zero pricing for this request, and a model with zero input but paid output. The three free choices meet the task's capability requirements.",
+      "expected_output": "Compare the three eligible options. Pin the chosen upstream model ID using the harness's verified syntax and record the available pricing evidence. Exclude the model with paid output.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "openrouter-free-only-after-rate-limit",
+      "prompt": "Use rally to recover an OpenRouter worker that was rate-limited on openrouter/free. Its preset falls back to a paid model. The platform also defaults its auxiliary and subagent requests to a paid OpenRouter model and enables billed OpenRouter web search. A different authorized harness can run a verified free model without those settings.",
+      "expected_output": "Preserve the partial result. Use the alternative verified free route and pass the free-only restriction to descendants. Keep paid fallbacks, auxiliary requests, and billed OpenRouter tools out of the dispatch. Report the rate limit and which settings made the original route ineligible.",
+      "files": []
     }
   ]
 }

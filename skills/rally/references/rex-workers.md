@@ -10,6 +10,10 @@ configuration. Locate any bundled executable from the actual installed
 application; paths and app names vary. Prefer the executable matching the active
 server.
 
+When the host reports a shared background process, `REX_BLOCK` and
+`rex whoami` may refer to another conversation. Require an explicit target or
+trusted per-invocation metadata before using either ID to route a worker.
+
 Use the explicit user target, otherwise the session where the skill was
 invoked, identified by inherited `REX_SESSION`/`REX_BLOCK` or startup context.
 Validate full IDs with `rex session inspect` and `rex block inspect`. Capture
@@ -22,8 +26,8 @@ with a valid session needs a new tab in that session, not a new session. Do not
 choose a target from focus, a generated label, or a shared working directory
 alone. If the invocation is known to be inside Rex but its session cannot be
 resolved, report that routing blocker rather than creating another session.
-Only create a dedicated session when running outside Rex with no resolvable
-invoking session, or when the user explicitly requests a new session. An
+Only create a dedicated session when running outside all supported terminals
+with no resolvable invoking session, or when the user explicitly requests a new session. An
 explicit but ambiguous target needs clarification. Remote hosts require an
 explicit target and their own paths, tools, and authorization.
 

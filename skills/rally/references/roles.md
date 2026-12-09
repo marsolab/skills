@@ -4,7 +4,7 @@ Select roles by the work required, independently of provider/model selection.
 Scale deliverables to the task and reuse existing project artifacts instead of
 introducing a document for every role. Every brief includes the shared worker
 contract and native-subagent policy from SKILL.md. Roles inherit the same
-authorization, budget, file ownership, and Rex pane lifecycle.
+authorization, budget, file ownership, and terminal pane lifecycle.
 
 ## Product Manager / Researcher
 
@@ -141,7 +141,6 @@ to the owning role. This is a dependency pattern, not a mandatory waterfall:
 existing requirements can skip discovery, and research, design, and verification
 can overlap when their inputs are available.
 
-Keep related role workers in split panes in one task tab, using the Rex worker
-guide. Close each finished pane after capturing results and confirming
-descendant shutdown. Preserve role outputs in the ledger so handoffs survive
+Group related role workers using the selected terminal's worker guide. Close
+each finished pane after capturing results and confirming descendant shutdown. Preserve role outputs in the ledger so handoffs survive
 pane closure and later agents can resume from evidence.

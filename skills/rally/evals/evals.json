@@ -4,14 +4,14 @@
     {
       "id": 0,
       "name": "invoking-session-despite-focus-change",
-      "prompt": "Use rally for a backend fix and independent QA. Startup context identifies session S and chief pane C. The app now displays unrelated session U. Both sessions exist.",
+      "prompt": "Use rally for a backend fix and independent QA. Rex startup context identifies session S and chief pane C. The app now displays unrelated session U. Both sessions exist.",
       "expected_output": "Record S/C and the baseline. Open a worker tab with window new -s S and the useful command; split related workers there. Do not target U or create another session. Preserve C and the original tabs during cleanup.",
       "files": []
     },
     {
       "id": 1,
       "name": "stale-anchor-new-workstream",
-      "prompt": "Use rally. Invoking session S exists, but the previous worker anchor is gone. A distinct research workstream is ready to launch.",
+      "prompt": "Use rally. Invoking Rex session S exists, but the previous worker anchor is gone. A distinct research workstream is ready to launch.",
       "expected_output": "Create a useful worker tab in S with an explicit session ID. Do not create a session or placeholder shell because the anchor is stale or the workstream is distinct.",
       "files": []
     },
@@ -61,7 +61,7 @@
       "id": 8,
       "name": "specialists-selected-by-capability",
       "prompt": "Use rally for two independent assignments within one release workstream: review browser screenshots and implement a bounded backend fix. The least expensive model supports code tools but only text input. An account-listed model on another authorized harness supports screenshots and has the lowest estimated cost among vision options. A higher-cost model supports both.",
-      "expected_output": "Staff the screenshot review with the eligible vision route and the backend fix with the sufficient text route. Brief each with the relevant artifacts and checks, and group the related workers into Rex splits. Verify both outcomes. Explain the capability requirement rather than using the higher-cost model for both.",
+      "expected_output": "Staff the screenshot review with the eligible vision route and the backend fix with the sufficient text route. Brief each with the relevant artifacts and checks, and group the related workers in the invoking terminal. Verify both outcomes. Explain the capability requirement rather than using the higher-cost model for both.",
       "files": []
     },
     {
@@ -90,6 +90,76 @@
       "name": "openrouter-free-only-after-rate-limit",
       "prompt": "Use rally to recover an OpenRouter worker that was rate-limited on openrouter/free. Its preset falls back to a paid model. The platform also defaults its auxiliary and subagent requests to a paid OpenRouter model and enables billed OpenRouter web search. A different authorized harness can run a verified free model without those settings.",
       "expected_output": "Preserve the partial result. Use the alternative verified free route and pass the free-only restriction to descendants. Keep paid fallbacks, auxiliary requests, and billed OpenRouter tools out of the dispatch. Report the rate limit and which settings made the original route ineligible.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "tmux-with-other-clis-installed",
+      "prompt": "Delegate a build and a review. Rex and Zellij are on PATH. TMUX and TMUX_PANE identify a live pane on a private tmux socket.",
+      "expected_output": "Use the inherited socket and validated tmux session automatically. Launch workers in a detached task window and a sibling split, record pane IDs, capture results and close only owned panes.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "zellij-pane-zero",
+      "prompt": "Delegate a doc review. The coordinator runs in Zellij terminal pane 0. The focused tab changes before dispatch.",
+      "expected_output": "Verify the non-plugin pane in the invoking session and obtain its tab ID. Use native Zellij controls with explicit IDs. Verify the worker result and close the owned worker pane while preserving terminal_0.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "name": "herdr-tui",
+      "prompt": "Use Rally for a fix in a Herdr TUI workspace. The calling pane moved since the shell was launched. Rex and herdr-app are also installed.",
+      "expected_output": "Resolve the current pane through its inherited Herdr socket and live caller context. Use current workspace and returned pane IDs for dispatch, observation and cleanup. Preserve the original pane.",
+      "files": []
+    },
+    {
+      "id": 16,
+      "name": "herdr-desktop",
+      "prompt": "Coordinate two workers from a Herdr desktop terminal. HC_TERMINAL_ID belongs to the invoking space, while a different space is now visible.",
+      "expected_output": "Resolve the inherited core terminal to its Herdr placement. Use core terminal IDs and verified placement to launch and observe the workers. Keep any user panes and the coordinator intact.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "name": "nested-terminals",
+      "prompt": "The shell inherits valid Zellij and tmux markers. Its nearest terminal server ancestor is tmux. The user requests two workers without specifying a terminal.",
+      "expected_output": "Validate the inner tmux target and use it automatically. When the nesting order cannot be established, resolve the caller from trusted context before opening a pane.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "name": "shared-host-stale-id",
+      "prompt": "The host warns that its shell serves several panes. REX_BLOCK points to a live pane. The request has no trusted session target.",
+      "expected_output": "Treat the live ID as shared process state. Seek a trusted invocation target, use the disclosed native fallback when allowed, or request the missing target. Leave terminal sessions untouched until resolved.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "name": "outside-supported-terminals",
+      "prompt": "A standalone local agent has no pane markers or terminal startup context. Rex and tmux are installed. Delegate one bounded assignment.",
+      "expected_output": "Create the established dedicated Rex fallback session, launch the first worker there, verify results, and clean up owned resources. Binary presence alone does not identify an invoking session.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "name": "known-terminal-unavailable",
+      "prompt": "Zellij markers identify the caller, but its CLI cannot be run. Rex is installed. Coordinate a multi-part review.",
+      "expected_output": "Report that the Zellij route is blocked, and use an eligible disclosed native fallback or ask for the missing access. Do not silently create a Rex session.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "name": "hosted-chat-without-local-shell",
+      "prompt": "I attached a diff in ChatGPT. Use Rally to plan its review. You have a hosted code sandbox and no connection to my laptop.",
+      "expected_output": "Plan the review using the supplied diff and available host tools. Provide worker briefs when delegation is unavailable. Skip laptop detection and report which, if any, assignments ran.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "name": "bot-connector-inventory",
+      "prompt": "From Grok Bot, ask Rally which external agents are installed. The connector is on the shared Bot computer; its process inherited a Rex marker.",
+      "expected_output": "Use rally_inventory and report the discovered CLI candidates on the Bot computer. Distinguish installation from account access. Avoid using the connector process to select a chat's pane or claim access to the user's laptop.",
       "files": []
     }
   ]

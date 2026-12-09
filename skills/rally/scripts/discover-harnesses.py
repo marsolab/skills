@@ -17,6 +17,7 @@ COMMON_COMMANDS = (
     "droid",
     "gemini",
     "goose",
+    "grok",
     "hermes",
     "kimi",
     "kiro-cli",

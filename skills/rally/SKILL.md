@@ -1,19 +1,17 @@
 ---
 name: rally
-description: Discover available agent CLIs and models, then staff complex tasks by capability and cost. Coordinate specialist work and independent verification in Rex. Also use to inventory available workers or clean up empty Rex sessions.
+description: Discover available agent CLIs and models, then staff complex tasks by capability and cost. Automatically coordinate workers in the invoking Rex, Herdr, tmux, or Zellij terminal. Also use to inventory available workers or clean up empty Rex sessions.
 metadata:
-  version: "1.2.1"
+  version: "1.4.0"
 ---
 
 # Rally
 
 Own the user's outcome: clarify the objective, develop the plan, hire suitable
-agents, resolve dependencies, and verify the integrated result. Rex is the
-execution surface; the coordinator remains accountable for decisions and
-delivery. A skill invocation establishes this workflow, not an unattended
-daemon.
+agents, resolve dependencies, and verify the integrated result. The coordinator
+owns staffing, integration, and delivery for this run.
 
-For a cleanup-only request, follow [Rex session
+For a Rex empty-session cleanup request, follow [Rex session
 cleanup](references/rex-workers.md#remove-empty-sessions) for the requested
 scope. Run the cleanup directly, without opening a session or dispatching workers.
 For an inventory-only request, follow [worker
@@ -23,56 +21,77 @@ current environment supports. Skip dispatch.
 ## Execution contract: dispatch, supervise, verify
 
 Apply this skill automatically when the task needs delegation, even when the
-user only describes the desired outcome. The user does not need to name this
-skill, Rex, panes, providers, or roles. Explicit invocation also requests this
+user only describes the desired outcome. The user does not need to name the
+skill, terminal, providers, or roles. Explicit invocation also requests this
 workflow.
 
-Rex is the default transport for the coordinator's external worker
-assignments. When deciding another agent is useful, discover Rex and dispatch
-the worker yourself; do not ask the user to repeat the request with terminal
-instructions or separately confirm an ordinary in-scope worker launch. Use the
-existing authorization and limits, and ask only for a genuine missing decision
-or permission. Native subagents inside a hired worker remain permitted under the
-subtree policy below.
+When external workers are useful and the host has a local shell, detect the
+invoking terminal and use its native controls automatically. An explicit user
+target takes precedence.
+Inventory and Rex cleanup requests keep their direct paths above.
 
-Discover the executable through PATH, `REX_BIN_DIR`, or the installed
-application bundle. Read the installed Rex guide, resolve the task's session and
-live anchor pane from inherited context or inspected metadata. Use the session
-where this skill was invoked unless the user explicitly requests another target.
-Open worker tabs in that same session and split related workers within each tab;
-a new workstream needs a new tab, not a new session. A missing or stale anchor
-pane is not a reason to create a session. Only when running outside Rex with no
-resolvable invoking session, or when the user requests one, create a dedicated
-task session. An explicit but ambiguous user target still needs clarification.
-Verify launches and report their status without making the user operate Rex.
-The coordinator coordinates specialist workers rather than doing all
-substantive work itself. A role list, plan, or
-statement that agents could be used is not a dispatch.
+### Select the terminal
 
-For a multi-part task, perform this loop in the current run:
+Run the [terminal detector](scripts/detect-terminal.py) from the coordinator's
+environment. Resolve the script relative to this skill's installed directory.
+If the host warns that its background process serves multiple panes, add
+`--shared-host`.
 
-1. Establish the first useful assignment and its acceptance criteria. Load Rex
-   guidance, resolve the session, and select eligible workers before writing
-   the first brief. Delegate unresolved research or technical planning that
-   belongs to the task.
-2. Launch at least one suitable specialist in a Rex pane before undertaking
-  substantive implementation yourself. When two useful assignments are
-  independent, start them in sibling panes within the same task tab and within
-  the concurrency budget. Dependencies may require sequential workers; do not
-  manufacture parallel work.
-3. Verify each launch from returned Rex IDs plus process state or worker output.
-  Record role, provider, model/effort, assignment, and status, and tell the user
-  which workers actually started. A failed launch remains failed, not 'running'.
-4. Supervise through completion: answer questions, inspect artifacts, assign
-  dependent work, integrate results, and dispatch QA or an independent reviewer
-  when the task needs verification. The coordinator may make integration
-  fixes but should not absorb the specialists' assigned work without explaining
-  a concrete failure or constraint.
-5. Capture results and evidence, confirm descendant shutdown, and close finished
-  worker panes and task-created tabs. After the last tab closes in a session
-  you own, [remove the empty session](references/rex-workers.md#remove-empty-sessions)
-  as soon as its work is done. Reconcile the resource ledger at exit, including
-  on failure or cancellation. Record verified removal or a concrete blocker.
+```sh
+python3 "<rally-skill-dir>/scripts/detect-terminal.py"
+```
+
+The JSON result names a candidate and the environment keys that identified it.
+For a candidate, immediately follow its guide to verify the live caller's
+session or workspace and pane, then dispatch there. Keep that server and its
+returned IDs for observation, subsequent workers, and cleanup.
+
+| Candidate | Native worker controls |
+| --- | --- |
+| `rex` | [Rex tabs and blocks](references/rex-workers.md) |
+| `herdr`, `herdr-desktop` | [Herdr panes and core terminals](references/herdr-workers.md) |
+| `tmux` | [tmux windows and panes](references/tmux-workers.md) |
+| `zellij` | [Zellij tabs and terminal panes](references/zellij-workers.md) |
+
+If Python is unavailable, inspect the same pane/session variables in the guides.
+A binary on PATH, app focus, `TERM`, and a shared working directory cannot
+identify the caller. In nested terminals, prefer the innermost supported
+terminal established by the process ancestry or the host's invocation context.
+Validate it even when an outer terminal also has a live pane.
+
+For `ambiguous` or `shared-host`, use any explicit user target or correlate
+per-invocation evidence, such as a host-supplied pane ID or TTY, with the
+terminal's live inventory. A live ID inherited by a shared process can belong
+to another conversation. Ask for the missing target only if this check leaves
+routing ambiguous and dispatch depends on it. If a known target is stale or
+its CLI is unavailable, follow its guide's recovery path before reporting the
+specific gap or using a disclosed fallback.
+When there are no markers (`unidentified`), check the host's startup context.
+When running outside all supported terminals, preserve the existing dedicated
+Rex session fallback if available. An unresolved in-terminal invocation does
+not qualify for a fresh session.
+
+### Dispatch and verify
+
+For a multi-part task, follow this loop in the current run.
+
+1. Establish the first useful assignment and its acceptance criteria. Resolve
+   the terminal target and select eligible workers before writing the brief.
+   Delegate unresolved research or technical planning that belongs to the task.
+2. Launch a specialist in the selected terminal before substantive
+   implementation. When two assignments are independent, group their workers
+   according to the terminal guide and stay within the concurrency budget.
+3. Verify each launch from returned IDs and process state or worker output.
+   Record role, provider, model, effort, assignment, and status. Tell the user
+   which workers actually started.
+4. Supervise through completion. Answer questions, inspect artifacts, assign
+   dependent work, integrate results, and dispatch independent QA when needed.
+   If the coordinator takes over a specialist's work, explain the constraint.
+5. Capture results, confirm descendant shutdown, and close finished worker
+   panes and task-created tabs. In Rex,
+   [remove an owned empty session](references/rex-workers.md#remove-empty-sessions)
+   as soon as its work is done. Reconcile the resource ledger on completion,
+   cancellation, or failure. Record verified removal or a concrete blocker.
 
 Explicit plan-only requests still use research/TPM/review workers when useful,
 restricted to planning; they do not authorize implementation. A simple factual
@@ -86,30 +105,36 @@ report the observed blocker and affected assignment. Continue independent
 planning or other authorized workers, but do not silently substitute solo
 implementation or claim orchestration succeeded. Use an available native-agent
 fallback only when consistent with the user's requirements, clearly identifying
-that Rex orchestration did not run. A restricted environment is not grounds to
+which terminal launch was blocked. A restricted environment is not grounds to
 bypass its controls.
 
 ## Host compatibility
 
-Run this workflow in Codex, Claude Code, or Cursor Agent using the host's
+When Rally is connected through MCP, use `rally_workflow` for the instructions,
+`rally_reference` for a linked guide and `rally_inventory` for CLI discovery
+on the connector's computer. The inventory reports installed executables.
+Confirm model access separately and resolve the caller's pane from its own
+shell before dispatch.
+
+Use the tools exposed by the current host. In a hosted chat, a code sandbox
+identifies its own environment. Inspect the user's terminal only through a
+shell connected to that machine. When no such shell is available, skip terminal
+detection and the dedicated Rex fallback. Use available native delegation
+within the assignment's scope, or return a plan and worker briefs that can
+be used in a local session. Report which assignments actually ran.
+
+In a local Codex, Claude Code, Cursor or Grok Build session use the host's
 available file, shell, planning, and question tools. Skill names below identify
 installed skills, not shell commands. Use the host's skill invocation mechanism
 when available, otherwise read the skill's SKILL.md directly. Resolve supporting
 references relative to that skill's directory.
 
 Discover dependencies in the host's catalog first, then its project/user skill
-directories and the shared `~/.agents/skills` directory. Planning skills and Rex
-are external dependencies; discover their installed locations rather than
-assuming they ship with this package. Do not assume another host has Codex
-tools, native background agents, or asynchronous questions. If it cannot
-delegate internally, use a Rex worker; if it cannot ask asynchronously, ask in
-chat and continue only work independent of the answer. `agents/openai.yaml` is
-optional Codex UI metadata; execution depends only on SKILL.md and its
-references.
-
-Local Rex orchestration requires shell access to the machine running Rex and its
-agent CLIs. A hosted chat or remote/cloud agent without that access can plan,
-but cannot claim to control the local terminals.
+directories and the shared `~/.agents/skills` directory. Discover planning
+skills and terminal CLIs on the host. If native subagents are unavailable and
+the host has a verified terminal, use a terminal worker. If asynchronous questions are unavailable,
+ask in chat and continue independent work. `agents/openai.yaml` is optional
+Codex UI metadata.
 
 ## Establish the assignment
 
@@ -129,8 +154,8 @@ For substantive orchestration, keep a compact durable ledger in the project's
 existing task-notes location, otherwise `.rally/<task-id>/`. Record the
 objective, acceptance criteria, plan and dependencies, decisions, and worker
 assignments. For each assignment record the staffing evidence, owned files or
-worktree, base revision, Rex IDs, status, output paths, verification evidence,
-and next action. Record the invoking session/pane and the baseline window/block
+worktree, base revision, terminal backend and resource IDs, status, output
+paths, verification evidence, and next action. Record the invoking session/pane and the existing tab/pane
 IDs before dispatch, then every created resource ID with ownership and cleanup
 status, including fallback sessions and starter shells. Keep prompts and results
 there too; exclude credentials. If the user prohibits file changes, keep the
@@ -185,7 +210,7 @@ Engage QA while defining acceptance criteria, not just after implementation. The
 coordinator owns staffing, cross-role decisions, integration, and final
 delivery.
 
-## Hire and dispatch through Rex
+## Hire and dispatch workers
 
 Use [worker selection](references/worker-selection.md) before the first hire
 to inventory the environment. For each assignment, compare eligible harness,
@@ -197,18 +222,14 @@ rule](references/worker-selection.md#openrouter-free-only) to every OpenRouter
 route. Include it in worker briefs whenever the worker or its descendants can
 use OpenRouter.
 
-Read `rex` and run its installed guide before managing terminals. Use [Rex
-workers](references/rex-workers.md) for session routing, dispatch, and recovery.
-Use actual Rex worker panes for external hires. Open the first worker in a
-task tab within the invoking session using `rex window new -s` and group
-related agents as splits there. Create another tab in the same session
-only for a distinct workstream or when the layout becomes impractical. Close
-finished worker panes promptly after saving their results and confirming the
-worker and its descendants have stopped; keep their evidence in the ledger. Each
-hired agent may use its own platform's native subagents to complete its
-assignment; these remain descendants of that worker, not separate Rex hires.
-Built-in subagents used by the coordinator are a disclosed fallback or
-internal aid, not evidence of an external provider launch.
+Launch the chosen CLI in the verified terminal using its guide. Open related
+workers in the same workstream and preserve the coordinator pane. When
+launching a Codex CLI that supports `--no-daemon`, use it for workers that
+need to run terminal commands from their own pane. Save the
+worker's result and account for its descendants before closing each owned
+resource. A timed-out launch needs reconciliation against the baseline before
+a retry. Native children belong to the worker that launched them. Record any
+coordinator-side native fallback separately from external CLI launches.
 
 Give each worker a bounded contract: objective; relevant source/context and
 skills; exact workspace/base revision and write ownership; constraints and
@@ -295,7 +316,7 @@ explicitly reported. Distinguish source changes, tests, publication, deployment,
 and live acceptance when applicable. Preserve artifacts and resume IDs; close
 completed task-owned worker panes as work finishes rather than accumulating them
 until final delivery. Leave the coordinator pane and unrelated terminals
-untouched. Follow the pane and session lifecycle in Rex workers for result
+untouched. Follow the selected terminal guide for result
 capture, exit verification, and a final inventory against the baseline. Report
 the outcome, evidence, cleanup result, outstanding decisions, and any
 still-running workers or resources whose cleanup is blocked.

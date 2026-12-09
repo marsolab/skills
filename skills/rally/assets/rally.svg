@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <title>Rally</title>
+  <rect x="4" y="4" width="120" height="120" rx="26" fill="#152737"/>
+  <g fill="none" stroke="#adedd0" stroke-width="9" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M31 42l20 20-20 20"/>
+    <path d="M64 62h12q7 0 7-7V40q0-7 7-7h9m-23 29q7 0 7 7v15q0 7 7 7h9"/>
+  </g>
+</svg>

@@ -33,6 +33,11 @@ to the relevant location:
 | Claude Code | `.claude/skills/<name>/` |
 | Cursor | `.agents/skills/<name>/` or `.cursor/skills/<name>/` |
 
+Rally also ships as an installable plugin for ChatGPT, Claude, Cursor and
+other Agent Plugins clients, with a command connector for Grok Bot.
+Build the plugin archives with `uv run scripts/package-rally.py`.
+[Rally plugin installation](docs/rally-plugin.md)
+
 Keep the whole directory together so references, scripts, assets, evaluations,
 and optional agent metadata remain available.
 
@@ -43,7 +48,7 @@ and optional agent metadata remain available.
 | [advisor](skills/advisor/SKILL.md) | Advice from stronger models |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
-| [rally](skills/rally/SKILL.md) | Specialist agent orchestration through Rex |
+| [rally](skills/rally/SKILL.md) | Coordinate workers in the current Rex, Herdr, tmux, or Zellij session |
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |
 

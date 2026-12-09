@@ -1,6 +1,6 @@
 interface:
   display_name: "Rally"
-  short_description: "Plan and orchestrate specialist agents through Rex"
+  short_description: "Coordinate specialist agents in your current terminal"
   default_prompt: "Use $rally to deliver this task, automatically choosing and coordinating the specialists it needs."
 
 policy:

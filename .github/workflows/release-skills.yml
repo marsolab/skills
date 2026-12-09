@@ -40,6 +40,14 @@ jobs:
       - name: Validate portable skills
         run: uv run scripts/validate-skills.py
 
+      - name: Check Rally terminal detection
+        run: python3 -B -m unittest discover -s skills/rally/evals
+
+      - name: Check Rally plugin packages
+        run: |
+          uv run --with pyyaml python -B -m unittest discover -s scripts -p test_package_rally.py
+          uv run --script skills/rally/evals/check_mcp.py
+
       - name: Lint release utilities
         run: |
           uvx ruff check scripts/
@@ -241,6 +249,13 @@ jobs:
           echo "archive_path=$archive_name" >> "$GITHUB_OUTPUT"
           echo "Created archive: $archive_name"
 
+      - name: Build Rally plugins
+        if: steps.tag.outputs.exists != 'true' && matrix.skill == 'rally'
+        id: plugins
+        run: |
+          uv run scripts/package-rally.py
+          echo 'assets=dist/rally/*.zip' >> "$GITHUB_OUTPUT"
+
       - name: Create GitHub release
         if: steps.tag.outputs.exists != 'true'
         uses: softprops/action-gh-release@v3
@@ -252,7 +267,9 @@ jobs:
             Release of the ${{ matrix.skill }} skill v${{ steps.version.outputs.version }}.
 
             See `skills/${{ matrix.skill }}/SKILL.md` for usage instructions.
-          files: ${{ steps.archive.outputs.archive_path }}
+          files: |
+            ${{ steps.archive.outputs.archive_path }}
+            ${{ steps.plugins.outputs.assets }}
           fail_on_unmatched_files: true
           draft: false
           prerelease: ${{ steps.version.outputs.prerelease }}

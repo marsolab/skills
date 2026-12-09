@@ -11,7 +11,7 @@ python3 "<rally-skill-dir>/scripts/discover-harnesses.py"
 ```
 
 The scanner checks PATH and groups paths to the same executable. Keep the
-verified command path for Rex if its PATH differs from yours. Without Python,
+verified command path for the worker terminal if its PATH differs from yours. Without Python,
 use `command -v` for the candidates below and any explicitly configured CLI.
 Check the host's agent tools for native workers, selectable models and effort
 levels, permissions, and concurrency limits. Check the native host and CLI

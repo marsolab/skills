@@ -1,6 +1,6 @@
 # Rex workers
 
-## Discover the environment
+## Discover Rex
 
 Load the installed `rex` skill and execute `rex __internal skill`; if that
 version lacks the guide, use `rex whoami --json` and command help. Follow the
@@ -33,42 +33,6 @@ is returned, including starter shells and failed launches. Track cleanup
 ownership separately: using an existing session does not make it task-owned.
 Pass the selected full session ID explicitly with `-s` on every tab, split,
 observation, and pane/tab cleanup command. Do not rely on focus or tab positions.
-
-Discover agent executables with `command -v`. Inspect version/help and only the
-necessary non-secret authentication/model status. Installed does not mean
-authenticated, model-accessible, or ready. Keep account details and tokens out
-of prompts and logs. Use supported status commands; report unknown readiness
-rather than launching a billable probe solely to test credentials.
-
-## Provider adapters and reasoning
-
-These are discovery starting points, not frozen launch recipes. Recheck
-installed help before use, including prompt input, working directory, output
-format, permissions, model selection, effort, and resume behavior.
-
-| Harness | Discovery | Selection guidance |
-| --- | --- | --- |
-| Codex CLI | `codex --help`, `codex exec --help` | `--model` selects a model. Verify the installed configuration schema or current official docs for reasoning configuration and accepted values. ChatGPT account availability does not prove CLI authentication. |
-| Claude Code | `claude --help` | Verify `--model`, `--effort`, print mode, and supported budget controls. Model-specific effort support can differ from the CLI's accepted syntax. |
-| Hermes | `hermes --help`, `hermes chat --help` | Verify model/provider and single-query options. Discover reasoning controls for the chosen backend; avoid changing global defaults. |
-| OpenCode | `opencode --help`, `opencode run --help`, `opencode models` | Verify provider/model IDs and any model variant controls. OpenCode is a harness, not a model family. |
-| Cursor Agent | `agent --help`, `agent models` | Confirm this binary identifies itself as Cursor Agent. `cursor` may be the editor launcher. Verify model IDs and any supported effort overrides. |
-| Other agents | Executable help and primary documentation | Add only when available, authorized, and useful; follow the same dispatch contract. |
-
-Use current model listings and official documentation when needed. Never invent
-IDs, assume a vendor's universal superiority, or pass a generic reasoning flag
-to every CLI. Treat effort levels as provider/model-specific. If no supported
-control exists, record `default / not configurable`; a prompt asking for careful
-reasoning is not an actual runtime setting.
-
-Routine extraction, bounded edits, and straightforward checks usually suit a
-fast model with low/default effort. Multi-file implementation and synthesis
-usually need a capable general model with moderate effort. Ambiguous
-architecture, elusive failures, and consequential review justify a stronger
-model with high effort. Escalate based on observed failure or risk. Honor
-user-selected providers/models and explicit budgets. Prefer an already
-authorized account; ask before new subscriptions, installation, credential
-changes, or a material unapproved cost increase.
 
 ## Avoid empty starter tabs
 

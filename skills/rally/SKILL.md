@@ -1,9 +1,8 @@
 ---
 name: rally
-description: Coordinate complex work that benefits from specialist agents, parallel tasks, or independent verification. Discover Rex, launch workers in grouped split panes, and clean up their tabs and sessions. Also use for explicit requests to clean up empty Rex sessions without launching workers. Not needed for simple answers or trivial edits.
+description: Discover available agent CLIs and models, then staff complex tasks by capability and cost. Coordinate specialist work and independent verification in Rex. Also use to inventory available workers or clean up empty Rex sessions.
 metadata:
-  version: "1.1.1"
-
+  version: "1.2.1"
 ---
 
 # Rally
@@ -17,6 +16,9 @@ daemon.
 For a cleanup-only request, follow [Rex session
 cleanup](references/rex-workers.md#remove-empty-sessions) for the requested
 scope. Run the cleanup directly, without opening a session or dispatching workers.
+For an inventory-only request, follow [worker
+discovery](references/worker-selection.md#discover-workers) and report what the
+current environment supports. Skip dispatch.
 
 ## Execution contract: dispatch, supervise, verify
 
@@ -49,10 +51,10 @@ statement that agents could be used is not a dispatch.
 
 For a multi-part task, perform this loop in the current run:
 
-1. Establish enough scope and acceptance criteria to assign the first useful
-  work. Load Rex guidance, inspect the available session and agent capabilities,
-  and write the first worker brief. Delegate unresolved research or technical
-  planning instead of completing all discovery yourself.
+1. Establish the first useful assignment and its acceptance criteria. Load Rex
+   guidance, resolve the session, and select eligible workers before writing
+   the first brief. Delegate unresolved research or technical planning that
+   belongs to the task.
 2. Launch at least one suitable specialist in a Rex pane before undertaking
   substantive implementation yourself. When two useful assignments are
   independent, start them in sibling panes within the same task tab and within
@@ -126,14 +128,15 @@ access, or bypassing approval controls.
 For substantive orchestration, keep a compact durable ledger in the project's
 existing task-notes location, otherwise `.rally/<task-id>/`. Record the
 objective, acceptance criteria, plan and dependencies, decisions, and worker
-assignments. Each assignment needs its provider/model/effort, rationale, owned
-files or worktree, base revision, Rex IDs, status, output paths, verification
-evidence, and next action. Record the invoking session/pane and the baseline
-window/block IDs before dispatch, then every created resource ID with ownership
-and cleanup status, including fallback sessions and starter shells. Keep prompts
-and results there too; exclude credentials. If the user prohibits file changes,
-keep the ledger in conversation or an explicitly authorized external location. Resume by reconciling the ledger
-with actual processes and artifacts before launching anything.
+assignments. For each assignment record the staffing evidence, owned files or
+worktree, base revision, Rex IDs, status, output paths, verification evidence,
+and next action. Record the invoking session/pane and the baseline window/block
+IDs before dispatch, then every created resource ID with ownership and cleanup
+status, including fallback sessions and starter shells. Keep prompts and results
+there too; exclude credentials. If the user prohibits file changes, keep the
+ledger in conversation or an explicitly authorized external location. Resume by
+reconciling the ledger with actual processes and artifacts before launching
+anything.
 
 ## Build the plan with the relevant skills
 
@@ -184,11 +187,21 @@ delivery.
 
 ## Hire and dispatch through Rex
 
-Read `rex` and run its installed guide before managing terminals. Then read [Rex
-workers](references/rex-workers.md) for discovery, provider selection, dispatch,
-and recovery. Use actual Rex worker panes for external hires. Open the first
-worker in a task tab within the invoking session using `rex window new -s`;
-group related agents as splits there. Create another tab in the same session
+Use [worker selection](references/worker-selection.md) before the first hire
+to inventory the environment. For each assignment, compare eligible harness,
+provider, model, and effort options. Pick the lowest expected total cost
+that meets the acceptance criteria. Use the same rule for native subagents.
+
+Apply the [OpenRouter free-only
+rule](references/worker-selection.md#openrouter-free-only) to every OpenRouter
+route. Include it in worker briefs whenever the worker or its descendants can
+use OpenRouter.
+
+Read `rex` and run its installed guide before managing terminals. Use [Rex
+workers](references/rex-workers.md) for session routing, dispatch, and recovery.
+Use actual Rex worker panes for external hires. Open the first worker in a
+task tab within the invoking session using `rex window new -s` and group
+related agents as splits there. Create another tab in the same session
 only for a distinct workstream or when the layout becomes impractical. Close
 finished worker panes promptly after saving their results and confirming the
 worker and its descendants have stopped; keep their evidence in the ledger. Each
@@ -196,12 +209,6 @@ hired agent may use its own platform's native subagents to complete its
 assignment; these remain descendants of that worker, not separate Rex hires.
 Built-in subagents used by the coordinator are a disclosed fallback or
 internal aid, not evidence of an external provider launch.
-
-Select the provider, model, and effort per assignment from verified
-capabilities. Favor the least expensive available option likely to meet the
-acceptance criteria; use stronger reasoning for ambiguous design, difficult
-diagnosis, security-sensitive decisions, and independent verification. Record
-the choice. Do not hire every provider merely to demonstrate breadth.
 
 Give each worker a bounded contract: objective; relevant source/context and
 skills; exact workspace/base revision and write ownership; constraints and
@@ -232,18 +239,19 @@ Include this policy in each worker brief, with concrete limits chosen for the
 assignment:
 
 > You may use your platform's native subagents when parallel work,
-> specialization, or independent checking improves this assignment. Choose
-> suitable available models and reasoning settings where supported; otherwise
-> retain the platform defaults and report that limitation. Give each child a
-> bounded objective, necessary context, file ownership, acceptance criteria, and
-> the same scope and permission restrictions you received. Share your assigned
-> time, spending, and concurrency limits across the entire subtree; child agents
-> do not receive fresh budgets. Report their IDs, roles, selected models/effort
-> when known, status, artifacts, and verification evidence. You own integration
-> and the final result. Before reporting completion, collect and verify their
-> outputs and stop or account for every remaining child. Escalate unresolved
-> questions to the coordinator. Additional external CLI hires require
-> explicit delegation.
+> specialization, or independent checking improves this assignment. Discover
+> the host's available options and choose the lowest expected cost model and
+> effort that can meet the child's acceptance criteria. When selection is
+> unavailable, use a default that satisfies the same rules and report that
+> limitation. Give each child a bounded objective, necessary context, file
+> ownership, acceptance criteria, and the same scope, provider rules, model
+> approvals, and permissions you received. Share your assigned time, spending,
+> and concurrency limits across the entire subtree. Report their IDs, roles,
+> models and effort when known, status, artifacts, and verification evidence.
+> You own integration and the final result. Before reporting completion, collect
+> and verify their outputs and stop or account for every remaining child.
+> Escalate unresolved questions to the coordinator. Additional external CLI
+> hires require explicit delegation.
 
 Set a native-child concurrency limit in the dispatch brief and account for it
 alongside other active workers; if none is set, allow at most two active native

@@ -2,3 +2,5 @@
 .remember/
 .conductor/
 /dist/rally/
+/dist/plugins/
+/scripts/__pycache__/

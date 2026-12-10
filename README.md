@@ -1,12 +1,21 @@
 # Marsolab Skills
 
-Portable agent skills for OpenAI Codex, Claude Code, and Cursor.
+Install the entire collection as **Marsolab Skills**, or install just the
+plugin you need. The repository also supports the standalone Agent Skills CLI.
 
-The stable registry is the `skills/` directory itself. Every entry is a
-self-contained Agent Skill; this repository has no plugin manifests, generated
-marketplace files, or platform-specific plugin registry.
+## Install as plugins
 
-## Install
+| Client | Register the repository | Install all skills | Install Go only |
+| --- | --- | --- | --- |
+| Claude Code | `claude plugin marketplace add 'marsolab/skills#plugins'` | `claude plugin install marsolab-skills@marsolab` | `claude plugin install golang@marsolab` |
+| Codex CLI | `codex plugin marketplace add marsolab/skills --ref plugins` | `codex plugin add marsolab-skills@marsolab` | `codex plugin add golang@marsolab` |
+
+Substitute any name from the registry for `golang`. For ChatGPT, Claude
+Cowork, Cursor, Grok and VS Code, choose the collection or an individual ZIP.
+[Downloads](https://github.com/marsolab/skills/tree/plugins/archives)
+· [Installation instructions and local builds](docs/plugins.md)
+
+## Install as standalone skills
 
 Install every skill into all three agents with the open source Skills CLI:
 
@@ -32,11 +41,6 @@ to the relevant location:
 | Codex | `.agents/skills/<name>/` |
 | Claude Code | `.claude/skills/<name>/` |
 | Cursor | `.agents/skills/<name>/` or `.cursor/skills/<name>/` |
-
-Rally also ships as an installable plugin for ChatGPT, Claude, Cursor and
-other Agent Plugins clients, with a command connector for Grok Bot.
-Build the plugin archives with `uv run scripts/package-rally.py`.
-[Rally plugin installation](docs/rally-plugin.md)
 
 Keep the whole directory together so references, scripts, assets, evaluations,
 and optional agent metadata remain available.

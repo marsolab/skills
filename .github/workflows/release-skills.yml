@@ -43,9 +43,9 @@ jobs:
       - name: Check Rally terminal detection
         run: python3 -B -m unittest discover -s skills/rally/evals
 
-      - name: Check Rally plugin packages
+      - name: Check plugin packages
         run: |
-          uv run --with pyyaml python -B -m unittest discover -s scripts -p test_package_rally.py
+          uv run --with pyyaml python -B -m unittest discover -s scripts -p 'test_package*.py'
           uv run --script skills/rally/evals/check_mcp.py
 
       - name: Lint release utilities
@@ -68,6 +68,45 @@ jobs:
           uvx ruff check skills/mactidy/scripts/*memory*.py
           uvx ruff format --check skills/mactidy/scripts/*memory*.py
           python3 -B skills/mactidy/scripts/test-memory-audit.py
+
+  plugins:
+    name: Build plugin marketplace
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: astral-sh/setup-uv@v9.0.0
+      - name: Build collection and individual plugins
+        run: uv run scripts/package_plugins.py --bundle-version "1.0.$(git rev-list --first-parent --count HEAD)"
+      - name: Exercise the packaged command connector
+        run: uv run --script scripts/check-plugin-connector.py dist/plugins
+      - uses: actions/upload-artifact@v7
+        with:
+          name: marsolab-plugins
+          path: dist/plugins/*.zip
+          if-no-files-found: error
+
+  publish-plugins:
+    name: Publish plugin marketplace
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: plugins
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    concurrency:
+      group: publish-plugin-marketplace
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/download-artifact@v8
+        with:
+          name: marsolab-plugins
+          path: dist/plugins
+      - run: scripts/publish-plugins.sh dist/plugins
 
   detect-changes:
     name: Detect changed skills

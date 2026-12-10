@@ -21,7 +21,12 @@ canonical catalog. Root automation belongs in `scripts/`; CI lives in
 
 ## Build and Validation Commands
 
-There is no build step. Validate and lint the canonical files directly:
+Plugin distribution is generated from the same registry. Run
+`uv run scripts/package_plugins.py` to build the complete collection, its
+individual plugins, and the Claude/Codex marketplace. The release workflow
+publishes these generated files on the `plugins` branch.
+
+Validate and lint the canonical files directly:
 
 - `uv run scripts/validate-skills.py`: validate registry layout, frontmatter,
   versions, portability constraints, and relative links.

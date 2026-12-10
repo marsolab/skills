@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marstack Run"
+  short_description: "Take a reported bug through a verified fix"
+  default_prompt: "Use $marstack-run to reproduce this regression, fix it, and verify the original user action."

@@ -17,6 +17,10 @@ BUNDLE = "marsolab-skills"
 class PluginDistributionTest(unittest.TestCase):
     def test_marketplace_and_uploads(self):
         skills = {p.parent.name for p in (ROOT / "skills").glob("*/SKILL.md")}
+        bundles = {
+            BUNDLE: skills,
+            "marstack": {"marstack-run", "marstack-verify", "rally"},
+        }
         indexed = (
             subprocess.check_output(["git", "-C", ROOT, "ls-files", "-z", "skills"])
             .decode()
@@ -48,15 +52,15 @@ class PluginDistributionTest(unittest.TestCase):
                 codex_paths = {p["name"]: p["source"]["path"] for p in codex["plugins"]}
                 claude_paths = {p["name"]: p["source"] for p in claude["plugins"]}
                 self.assertEqual(codex_paths, claude_paths)
-                self.assertEqual(set(codex_paths), skills | {BUNDLE})
+                self.assertEqual(set(codex_paths), skills | bundles.keys())
                 self.assertEqual(
                     (codex["name"], claude["name"]), ("marsolab", "marsolab")
                 )
 
                 for name, source in codex_paths.items():
-                    expected = skills if name == BUNDLE else {name}
+                    expected = bundles.get(name, {name})
                     version = "1.0.42"
-                    if name != BUNDLE:
+                    if name not in bundles:
                         doc = (ROOT / "skills" / name / "SKILL.md").read_text()
                         version = yaml.safe_load(doc.split("---", 2)[1])["metadata"][
                             "version"

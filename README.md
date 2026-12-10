@@ -15,6 +15,17 @@ Cowork, Cursor, Grok and VS Code, choose the collection or an individual ZIP.
 [Downloads](https://github.com/marsolab/skills/tree/plugins/archives)
 · [Installation instructions and local builds](docs/plugins.md)
 
+## Marstack
+
+Install `marstack@marsolab` from the marketplace above for the engineering
+workflow. Start with `marstack-run` to reproduce a bug and carry the fix
+through verification. Use `marstack-verify` on an existing change, or
+`rally` when the task needs independent workers. The full Marsolab Skills
+collection includes all three.
+
+Example request: “Use Marstack to fix the report dropping rows with a count
+of zero. Show me the exported rows before and after.”
+
 ## Install as standalone skills
 
 Install every skill into all three agents with the open source Skills CLI:
@@ -52,6 +63,8 @@ and optional agent metadata remain available.
 | [advisor](skills/advisor/SKILL.md) | Advice from stronger models |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
+| [marstack-run](skills/marstack-run/SKILL.md) | Reproduce a reported regression and verify the fix |
+| [marstack-verify](skills/marstack-verify/SKILL.md) | Check a claim through the normal user or consumer entry point |
 | [rally](skills/rally/SKILL.md) | Coordinate workers in the current Rex, Herdr, tmux, or Zellij session |
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |

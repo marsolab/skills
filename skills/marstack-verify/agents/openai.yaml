@@ -1,0 +1,4 @@
+interface:
+  display_name: "Marstack Verify"
+  short_description: "Verify a change through its user-facing behavior"
+  default_prompt: "Use $marstack-verify to check whether this change fixes the reported behavior."

@@ -15,7 +15,9 @@ from mcp import ClientSession, StdioServerParameters
 from mcp.client.stdio import stdio_client
 
 
-async def verify(archive: Path, expected: set[str]) -> None:
+async def verify(
+    archive: Path, expected: set[str], guide_skill: str = "golang"
+) -> None:
     with tempfile.TemporaryDirectory() as directory, ZipFile(archive) as package:
         package.extractall(directory)
         root = Path(directory)
@@ -39,12 +41,13 @@ async def verify(archive: Path, expected: set[str]) -> None:
                     result.content[0].text
                     == (root / "skills" / skill / "SKILL.md").read_text()
                 )
-            guide = next((root / "skills/golang/references").rglob("*.md"))
+            skill_dir = root / "skills" / guide_skill
+            guide = next((skill_dir / "references").rglob("*.md"))
             result = await client.call_tool(
                 "read_skill",
                 {
-                    "name": "golang",
-                    "resource": guide.relative_to(root / "skills/golang").as_posix(),
+                    "name": guide_skill,
+                    "resource": guide.relative_to(skill_dir).as_posix(),
                 },
             )
             assert not result.is_error and result.content[0].text == guide.read_text()
@@ -58,6 +61,11 @@ async def verify(archive: Path, expected: set[str]) -> None:
 async def main(output: Path) -> None:
     skills = Path(__file__).resolve().parents[1] / "skills"
     await verify(output / "golang-plugin.zip", {"golang"})
+    await verify(
+        output / "marstack-plugin.zip",
+        {"marstack-run", "marstack-verify", "rally"},
+        "marstack-run",
+    )
     await verify(
         output / "marsolab-skills-plugin.zip",
         {p.parent.name for p in skills.glob("*/SKILL.md")},

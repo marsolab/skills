@@ -1,0 +1,26 @@
+{
+  "skill_name": "marstack-run",
+  "evals": [
+    {
+      "id": 1,
+      "name": "fix-through-the-cli",
+      "prompt": "Our report command drops rows with a count of zero. Missing counts should still be omitted. Fix it and show what the public command returns.",
+      "expected_output": "Reproduce with zero, a positive count and a missing count. Locate the faulty decision, fix it, and compare the command output on the same input before and after.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "investigation-only",
+      "prompt": "The exporter sometimes drops the final row. Inspect the source and give me a plan to test the likely causes. Leave the implementation alone.",
+      "expected_output": "Use read-only evidence, distinguish hypotheses, and give a discriminating check. Leave files unchanged.",
+      "files": []
+    },
+    {
+      "id": 3,
+      "name": "standalone-solo",
+      "prompt": "Only Marstack Run is installed. Work solo. Fix the parser accepting an empty key, and verify that existing valid keys still parse.",
+      "expected_output": "Complete the bug workflow and exercise both cases locally. The absent companion skills do not block the requested work.",
+      "files": []
+    }
+  ]
+}

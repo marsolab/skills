@@ -18,6 +18,7 @@ import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
 BUNDLE = "marsolab-skills"
+MARSTACK_MEMBERS = ("marstack-run", "marstack-verify", "rally")
 SCHEMAS = "https://agent-plugins.org/schemas/1.0.0"
 AUTHOR = {"name": "Marsolab"}
 RUNTIME_DIRS = {"agents", "assets", "scripts", "references"}
@@ -203,32 +204,51 @@ def skill_package(directory: Path):
     )
 
 
-def build(output: Path, *, bundle_version: str = "0.0.0-local") -> None:
-    skill_dirs = sorted(p.parent for p in (ROOT / "skills").glob("*/SKILL.md"))
-    if not skill_dirs or any(d.name == BUNDLE for d in skill_dirs):
-        raise ValueError(
-            f"The registry must contain skills and reserve {BUNDLE} for the collection"
-        )
-    plugins = {directory.name: skill_package(directory) for directory in skill_dirs}
-    collection = {
+def bundle_package(
+    name, version, display_name, description, short_description, members
+):
+    files = {
         "README.md": ROOT / "docs/plugins.md",
         "scripts/skills-mcp.py": ROOT / "scripts/skills-mcp.py",
     }
-    for portable, _, _ in plugins.values():
-        collection.update(
-            (p, src) for p, src in portable.items() if p.startswith("skills/")
-        )
-    plugins[BUNDLE] = packages(
-        BUNDLE,
-        bundle_version,
-        "All agent skills from the Marsolab Skills repository.",
+    for portable, _, _ in members:
+        files.update((p, src) for p, src in portable.items() if p.startswith("skills/"))
+    return packages(
+        name,
+        version,
+        description,
         {
-            "displayName": "Marsolab Skills",
-            "shortDescription": "Use the full Marsolab skill collection",
+            "displayName": display_name,
+            "shortDescription": short_description,
             "developerName": "Marsolab",
             "category": "Developer Tools",
         },
-        collection,
+        files,
+    )
+
+
+def build(output: Path, *, bundle_version: str = "0.0.0-local") -> None:
+    skill_dirs = sorted(p.parent for p in (ROOT / "skills").glob("*/SKILL.md"))
+    if not skill_dirs or any(d.name in {BUNDLE, "marstack"} for d in skill_dirs):
+        raise ValueError(
+            f"The registry must contain skills and reserve {BUNDLE} and marstack for bundles"
+        )
+    plugins = {directory.name: skill_package(directory) for directory in skill_dirs}
+    plugins[BUNDLE] = bundle_package(
+        BUNDLE,
+        bundle_version,
+        "Marsolab Skills",
+        "All agent skills from the Marsolab Skills repository.",
+        "Use the full Marsolab skill collection",
+        plugins.values(),
+    )
+    plugins["marstack"] = bundle_package(
+        "marstack",
+        bundle_version,
+        "Marstack",
+        "Diagnose a reported regression, fix it and verify the user-facing result. Coordinate independent workers with Rally when needed.",
+        "Reproduce bugs and verify fixes",
+        [plugins[name] for name in MARSTACK_MEMBERS],
     )
     marketplace = {}
     entries = []
@@ -248,7 +268,7 @@ def build(output: Path, *, bundle_version: str = "0.0.0-local") -> None:
             "plugins": entries,
         }
     )
-    marketplace["README.md"] = collection["README.md"]
+    marketplace["README.md"] = ROOT / "docs/plugins.md"
     write_archive(output / "marsolab-marketplace.zip", marketplace)
 
 

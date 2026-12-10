@@ -1,7 +1,7 @@
 # Install Marsolab Skills
 
-Install `marsolab-skills` for the complete collection, or choose an individual
-plugin. Each individual plugin contains its skill, references and runtime
+Install `marsolab-skills` for the complete collection, `marstack` for the
+engineering workflow, or choose an individual plugin. Each individual plugin contains its skill, references and runtime
 helpers. The collection contains those same skills under one plugin name. Choose
 one installation mode per skill to avoid duplicate commands.
 
@@ -21,6 +21,7 @@ codex plugin marketplace add marsolab/skills --ref plugins
 | Install | Claude Code | Codex CLI |
 | --- | --- | --- |
 | All skills | `claude plugin install marsolab-skills@marsolab` | `codex plugin add marsolab-skills@marsolab` |
+| Marstack | `claude plugin install marstack@marsolab` | `codex plugin add marstack@marsolab` |
 | Go only | `claude plugin install golang@marsolab` | `codex plugin add golang@marsolab` |
 
 Use any skill directory name in place of `golang`. Open a new session after
@@ -29,10 +30,15 @@ collection or `/golang:golang` for the individual plugin. In Codex select the
 installed skill from the skills menu. [Claude marketplaces](https://code.claude.com/docs/en/plugins/install)
 · [Codex marketplaces](https://developers.openai.com/plugins/build/plugins)
 
+In Claude Code, start Marstack with `/marstack:marstack-run`. In Codex use
+`$marstack-run`. For a verification-only request choose `marstack-verify`.
+Rally is included for assignments that need independent workers.
+
 ## ChatGPT, Claude Cowork, Cursor and VS Code
 
 Choose a ZIP from the [plugin downloads](https://github.com/marsolab/skills/tree/plugins/archives).
-Use `marsolab-skills` for the full collection or a skill name such as `sqlite`
+Use `marsolab-skills` for the full collection, `marstack` for the engineering
+workflow, or a skill name such as `sqlite`
 for a single plugin.
 
 | Client | Package | Installation |
@@ -72,6 +78,6 @@ codex plugin marketplace add ./dist/plugins/marketplace
 ```
 
 Use the same install commands as for the Git marketplace. The individual
-plugin manifests carry their skill's version. CI sets the collection version
+plugin manifests carry their skill's version. CI sets both bundle versions
 to `1.0.<first-parent commit count>` from the full Git history. A local build defaults to `0.0.0-local` and
 accepts `--bundle-version` for reproducing a published collection.

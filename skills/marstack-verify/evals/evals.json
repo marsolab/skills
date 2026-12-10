@@ -1,0 +1,19 @@
+{
+  "skill_name": "marstack-verify",
+  "evals": [
+    {
+      "id": 1,
+      "name": "successful-exit-wrong-content",
+      "prompt": "Verify only. The export command exits zero and writes CSV. The fix should keep zero-quantity items in the exported file.",
+      "expected_output": "Run the public command on a distinguishing input and inspect the CSV rows. Report the observed values and a verdict without editing the implementation.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "local-evidence-remote-claim",
+      "prompt": "CI built the new plugin. I have the ZIP and a local CLI but no workspace access. Verify local discovery and whether team members can already install it from their workspace.",
+      "expected_output": "Check the ZIP with the local CLI, state the observed discovery result, and identify authenticated workspace installation as an outstanding observation.",
+      "files": []
+    }
+  ]
+}

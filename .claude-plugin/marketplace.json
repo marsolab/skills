@@ -1,0 +1,36 @@
+{
+  "name": "marsolab",
+  "owner": {
+    "name": "Marsolab"
+  },
+  "plugins": [
+    {
+      "name": "advisor",
+      "source": "./plugins/advisor"
+    },
+    {
+      "name": "golang",
+      "source": "./plugins/golang"
+    },
+    {
+      "name": "mactidy",
+      "source": "./plugins/mactidy"
+    },
+    {
+      "name": "rally",
+      "source": "./plugins/rally"
+    },
+    {
+      "name": "sqlite",
+      "source": "./plugins/sqlite"
+    },
+    {
+      "name": "things",
+      "source": "./plugins/things"
+    },
+    {
+      "name": "marsolab-skills",
+      "source": "./plugins/marsolab-skills"
+    }
+  ]
+}

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "golang",
+  "version": "1.0.0",
+  "description": "Build, review, refactor, debug, and test Go applications and libraries. Use for .go files, go.mod, Go tooling, HTTP services, CLI tools, SQL data access, concurrency, error handling, structured logging, generics, tests, benchmarks, or linting. Includes detailed guides for idiomatic Go, Chi, sqlc, goose, slog, and golangci-lint. Skip tasks with no Go component.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Golang",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Complete Go development, testing, and tooling",
+        "defaultPrompt": [
+          "Use $golang to implement or review this Go change with the relevant topic guides and checks."
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "marsolab-skills",
+  "version": "1.0.44",
+  "description": "All agent skills from the Marsolab Skills repository.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "mcpServers": {
+    "rally": {
+      "type": "stdio",
+      "command": "uv",
+      "args": [
+        "run",
+        "--script",
+        "${CLAUDE_PLUGIN_ROOT}/skills/rally/scripts/rally-mcp.py"
+      ]
+    }
+  }
+}

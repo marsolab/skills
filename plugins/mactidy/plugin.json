@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mactidy",
+  "version": "1.3.2",
+  "description": "Audit macOS disk and memory pressure, and safely clean process, cache, and Git-worktree leftovers created by AI coding agents and development tools. Use when a Mac is low on space or memory, agent worktrees and build artifacts have accumulated, stale development processes or Docker stacks remain, the user invokes /mactidy tidy or /mactidy inspect, or the user wants a recurring cleanup plan. Visualize audited usage and help the user choose what to remove. Do not use for general malware removal or indiscriminate system cleaning.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Mactidy",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Visualize Mac disk and RAM, then choose safe cleanup",
+        "defaultPrompt": [
+          "Use $mactidy to audit disk and memory pressure on this Mac, visualize what uses resources and which tools own it, then ask me which verified files to remove or unused processes to stop."
+        ]
+      }
+    }
+  }
+}

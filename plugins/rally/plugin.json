@@ -1,0 +1,24 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "rally",
+  "version": "1.4.0",
+  "description": "Discover available agent CLIs and models, then staff complex tasks by capability and cost. Automatically coordinate workers in the invoking Rex, Herdr, tmux, or Zellij terminal. Also use to inventory available workers or clean up empty Rex sessions.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Rally",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Coordinate specialist agents in your current terminal",
+        "defaultPrompt": [
+          "Use $rally to deliver this task, automatically choosing and coordinating the specialists it needs."
+        ],
+        "logo": "./skills/rally/assets/rally.svg",
+        "composerIcon": "./skills/rally/assets/rally.svg"
+      }
+    }
+  }
+}

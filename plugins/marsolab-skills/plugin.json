@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "marsolab-skills",
+  "version": "1.0.44",
+  "description": "All agent skills from the Marsolab Skills repository.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Marsolab Skills",
+        "shortDescription": "Use the full Marsolab skill collection",
+        "developerName": "Marsolab",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}

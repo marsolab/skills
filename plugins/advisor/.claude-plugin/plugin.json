@@ -1,0 +1,8 @@
+{
+  "name": "advisor",
+  "version": "1.1.1",
+  "description": "Get focused advice from a more capable model through a subagent and return it to the requesting model's context. Use when any model is stuck, uncertain about difficult reasoning, or asked for an expert second opinion during development, debugging, design, planning, or analysis.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

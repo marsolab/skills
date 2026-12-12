@@ -54,6 +54,7 @@ and optional agent metadata remain available.
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
 | [prlist](skills/prlist/SKILL.md) | List your open GitHub PRs or GitLab MRs across the current host |
 | [rally](skills/rally/SKILL.md) | Coordinate workers in the current Rex, Herdr, tmux, or Zellij session |
+| [refine](skills/refine/SKILL.md) | Rewrite prompts and clarify missing decisions through native agent forms |
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |
 

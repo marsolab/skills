@@ -21,6 +21,10 @@
       "source": "./plugins/rally"
     },
     {
+      "name": "refine",
+      "source": "./plugins/refine"
+    },
+    {
       "name": "sqlite",
       "source": "./plugins/sqlite"
     },

@@ -1,0 +1,8 @@
+{
+  "name": "refine",
+  "version": "1.0.0",
+  "description": "Rewrite a draft prompt into a self-contained request for another agent. Use for /refine followed by a prompt, or when the user asks to improve a prompt and clarify what is missing.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

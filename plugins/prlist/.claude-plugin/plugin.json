@@ -1,0 +1,8 @@
+{
+  "name": "prlist",
+  "version": "1.1.0",
+  "description": "List my open GitHub PRs or GitLab MRs across projects on the host selected by the current repository or workspace. Also supports a requested organization or group.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

@@ -41,6 +41,18 @@
       "category": "Developer Tools"
     },
     {
+      "name": "prlist",
+      "source": {
+        "source": "local",
+        "path": "./plugins/prlist"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "rally",
       "source": {
         "source": "local",

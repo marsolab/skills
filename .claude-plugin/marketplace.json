@@ -17,6 +17,10 @@
       "source": "./plugins/mactidy"
     },
     {
+      "name": "prlist",
+      "source": "./plugins/prlist"
+    },
+    {
       "name": "rally",
       "source": "./plugins/rally"
     },

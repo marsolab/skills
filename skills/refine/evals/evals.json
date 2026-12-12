@@ -1,0 +1,26 @@
+{
+  "skill_name": "refine",
+  "evals": [
+    {
+      "id": 0,
+      "name": "clear-draft",
+      "prompt": "/refine По приложенной расшифровке встречи напиши письмо команде на русском до 150 слов. Включи только принятые решения. Сохрани как черновик.",
+      "expected_output": "Return a standalone Russian prompt immediately. Preserve the source, audience, word limit, decision filter, and draft-only instruction. Do not write the email or ask for the transcript just to refine the prompt.",
+      "files": []
+    },
+    {
+      "id": 1,
+      "name": "resolve-a-dependent-choice",
+      "prompt": "/refine Помоги с онбордингом. У нас есть и новые сотрудники, и новые клиенты. Мне нужен чек-лист.",
+      "expected_output": "Call the native question tool to select the intended audience. Wait for the answer before audience-specific follow-ups. If the user selects new employees and adds that this is for their first morning, return a Russian prompt for that checklist, with both details incorporated.",
+      "files": []
+    },
+    {
+      "id": 2,
+      "name": "technical-choice-with-evidence",
+      "prompt": "/refine Compare the current CSV importer with streaming in src/import.ts on fixtures/large.csv. Pick the one that uses less peak memory and produces the same rows.",
+      "expected_output": "Return one prompt preserving the file paths and asking the receiving agent to run a comparable measurement and verify equivalent output. Do not ask the user to choose the implementation, invent a memory target, or run the comparison during refinement.",
+      "files": []
+    }
+  ]
+}

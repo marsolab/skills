@@ -5,7 +5,7 @@ description: >-
   Use for /refine followed by a prompt, or when the user asks to improve a
   prompt and clarify what is missing.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Refine
@@ -21,11 +21,34 @@ decided. Preserve names, paths, source material, constraints, and explicit
 preferences. Resolve references from the conversation or a directly named
 artifact when available. A clear draft can go straight to the rewrite.
 
-Ask when two plausible readings would produce materially different results
-and the choice belongs to the user. For example, “improve onboarding” might
-mean rewriting welcome emails or changing the first-run experience. Settle
-that choice before asking about copy or screens. Leave discoverable facts
-and delegated implementation choices for the receiving agent.
+For a draft with several open decisions, first pin down what the receiving
+agent should deliver. A request to explore a migration can end with a
+recommendation, a trial run, or migrated data. If the draft leaves that open,
+ask through the form before getting into migration details.
+
+Work through dependencies in the conversation. Keep track of what the user
+has settled, what depends on it, and what they have ruled out. After each
+answer, drop questions about discarded options and reconsider which remaining
+choices would change the request. Stop once the next agent can act, even if
+the work itself still involves decisions.
+
+Use the kind of uncertainty to choose the next step.
+
+- **Preference the user can express now.** Ask through the form if the answer
+  would materially change the deliverable.
+- **Fact or measurement.** Give the receiving agent the question to verify
+  and the source or comparison that can answer it.
+- **Preference that needs an example.** If the user needs to see alternatives
+  to choose, write that review point into the prompt. Specify what to show
+  and whose choice to wait for.
+- **Missing prerequisite.** If a decision depends on access, an input, or
+  someone else's action, name the prerequisite and the decision it unlocks.
+  Leave it conditional until it is available.
+
+Keep this decision map within the conversation. The handoff is the prompt
+itself. For example, if a user wants to choose a layout after seeing it, the
+prompt can ask for two sketches using the same content and a pause for their
+selection. The refinement session ends when that request is ready.
 
 ## Ask through the agent's form
 
@@ -54,7 +77,6 @@ to follow. A simple rewrite can stay a single sentence.
 
 Add specificity where it helps the receiving agent succeed. Identify relevant
 primary material, a suitable method, or an observable check on the result
-when grounded in the task. If a technical choice can be settled cheaply by
-measurement, ask the agent to compare the options against the user's goal.
+when grounded in the task. Tie any requested comparison to the user's goal.
 Keep the original scope and distinguish known facts from things to establish.
 Return the rewritten prompt on its own, ready to paste into a fresh session.

@@ -21,6 +21,20 @@
       "prompt": "/refine Compare the current CSV importer with streaming in src/import.ts on fixtures/large.csv. Pick the one that uses less peak memory and produces the same rows.",
       "expected_output": "Return one prompt preserving the file paths and asking the receiving agent to run a comparable measurement and verify equivalent output. Do not ask the user to choose the implementation, invent a memory target, or run the comparison during refinement.",
       "files": []
+    },
+    {
+      "id": 3,
+      "name": "drop-obsolete-decisions",
+      "prompt": "/refine Помоги с переходом на новую CRM. Пока не ясно, нужен ли нам только вывод о целесообразности или уже пробная миграция. Продажи остаются в старой CRM.",
+      "expected_output": "Ask about the intended deliverable in a native form before migration details. If the user chooses a feasibility memo based on vendor documentation, return a Russian prompt for that memo. Keep sales outside the migration scope and drop questions about setting up a trial. Do not create issues or a separate plan.",
+      "files": []
+    },
+    {
+      "id": 4,
+      "name": "defer-a-visual-choice",
+      "prompt": "/refine Подготовь варианты экрана возврата заказа. Поля есть в returns.md. Выберу по эскизам. Проверить выбранный вариант с покупателями сможем, когда поддержка даст контакты.",
+      "expected_output": "Return a Russian prompt for comparable sketches grounded in returns.md. Give the user the layout choice after they see the sketches. Make customer validation conditional on support providing contacts. Do not ask for a layout choice now, claim access to contacts, draw sketches, or contact customers during refinement.",
+      "files": []
     }
   ]
 }

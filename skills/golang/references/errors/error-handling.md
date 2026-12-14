@@ -114,6 +114,8 @@ CockroachDB explicitly bans panics as a source of cascading failures. **Always
 return errors and let callers decide**:
 
 ```go
+import "encoding/json/v2"
+
 // BAD: library panicking
 func ParseConfig(data []byte) *Config {
     var cfg Config

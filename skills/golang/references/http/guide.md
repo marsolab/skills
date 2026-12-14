@@ -123,18 +123,18 @@ client-IP headers only behind a proxy whose forwarding behavior is controlled.
 
 ## Handler signature
 
+Set explicit JSON tags on request fields such as `Email` when the wire name
+is `email`. JSON v2 matches names case-sensitively by default. `UnmarshalRead`
+requires exactly one value and reads through EOF, so limit the body first.
+
 ```go
+import "encoding/json/v2"
+
 func (h *UserHandler) Create(w http.ResponseWriter, r *http.Request) {
     var req CreateUserRequest
     r.Body = http.MaxBytesReader(w, r.Body, 1<<20)
-    decoder := json.NewDecoder(r.Body)
-    decoder.DisallowUnknownFields()
-    if err := decoder.Decode(&req); err != nil {
+    if err := json.UnmarshalRead(r.Body, &req, json.RejectUnknownMembers(true)); err != nil {
         writeError(w, http.StatusBadRequest, "invalid json")
-        return
-    }
-    if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-        writeError(w, http.StatusBadRequest, "expected one json value")
         return
     }
     // No `defer r.Body.Close()` — the server closes the request body for
@@ -194,15 +194,19 @@ layer that maps errors to status codes.
 ## JSON helpers
 
 ```go
+import "encoding/json/v2"
+
 func writeJSON(w http.ResponseWriter, status int, v any) {
+    data, err := json.Marshal(v)
+    if err != nil {
+        slog.Error("marshal response", slog.Any("err", err))
+        http.Error(w, "internal server error", http.StatusInternalServerError)
+        return
+    }
     w.Header().Set("Content-Type", "application/json")
     w.WriteHeader(status)
-    if err := json.NewEncoder(w).Encode(v); err != nil {
-        // Status and headers are already on the wire, so you can't change
-        // the response — but the write failed, so log it rather than
-        // discarding with `_ =`. This is the rare spot you handle by
-        // logging because returning the error is no longer possible.
-        slog.Default().Error("encode response", slog.Any("err", err))
+    if _, err := w.Write(append(data, '\n')); err != nil {
+        slog.Error("write response", slog.Any("err", err))
     }
 }
 

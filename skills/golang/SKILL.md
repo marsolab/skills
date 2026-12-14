@@ -2,12 +2,13 @@
 name: golang
 description: >-
   Build, review, refactor, debug, and test Go applications and libraries.
-  Use for .go files, go.mod, Go tooling, HTTP services, CLI tools, SQL data
-  access, concurrency, error handling, structured logging, generics, tests,
-  benchmarks, or linting. Includes detailed guides for idiomatic Go, Chi,
-  sqlc, goose, slog, and golangci-lint. Skip tasks with no Go component.
+  Use for .go files, go.mod, Go tooling, gopls, HTTP services, CLI tools,
+  SQL access, JSON marshaling and migration, concurrency, error handling,
+  structured logging, generics, tests, benchmarks, or linting. Includes
+  detailed guides for idiomatic Go, Chi, sqlc, goose, slog, and golangci-lint.
+  Skip tasks with no Go component.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   tags: "go, golang, backend, cli, concurrency, sql, testing, tooling"
 ---
 
@@ -26,6 +27,11 @@ skills are not required.
 1. Read [development](references/development/guide.md) for module work,
    debugging, architecture, dependency changes, or build/release questions.
    Select the technical guides below for the concrete task.
+1. Use [gopls](references/development/guide.md#semantic-navigation-and-refactoring)
+   for Go symbol navigation, impact analysis, and refactoring. Resolve the
+   declaration and references before editing. Use semantic rename and available
+   code actions, preview edits, then check diagnostics. Never rename symbols by
+   global text replacement.
 1. Preserve the existing public API, architecture, and conventions unless the
    requested change needs them to move. Build a coherent change that satisfies
    the requested behavior.
@@ -78,6 +84,30 @@ design choices, and modern language features into individual files.
   stack when it already meets the task.
 - Check third-party APIs against the version in `go.mod`; use official docs or
   a documentation tool already available in the environment. No MCP is required.
+
+### JSON marshaling and unmarshaling
+
+- Use `encoding/json/v2` for all JSON marshaling and unmarshaling in new and
+  existing **project-owned Go code**. Migrate direct calls to `encoding/json`
+  or other codecs across owned packages, including aliased imports, wrappers,
+  custom methods, and tests. Rescan owned code after migration. In read-only
+  reviews, report remaining direct uses.
+- Leave third-party internals alone, including vendored code. Never replace,
+  fork, or patch a dependency solely because it uses JSON v1 internally.
+  Its internal codec is outside the migration and does not block completion.
+  For generated code, change only project-owned generators or templates and
+  regenerate their output.
+- Use `json.Marshal` and `json.Unmarshal` for bytes, `json.MarshalWrite` and
+  `json.UnmarshalRead` for a single value on a writer or reader. For sequences,
+  use `json.MarshalEncode` and `json.UnmarshalDecode` with `encoding/json/jsontext`.
+- Test existing wire contracts with fixtures. Check field casing, `omitempty`,
+  nil slices and maps, duplicate names, and any required ordering or trailing
+  newline. Use explicit tags or options where compatibility requires them.
+- Check local and CI toolchains. Go 1.27 includes v2 by default. Go 1.25–1.26
+  require `GOEXPERIMENT=jsonv2` for builds and tests. Enabling the experiment
+  alone leaves v1 imports on v1 semantics. If project constraints prevent v2,
+  report the required toolchain change and incomplete migration. Never silently
+  fall back to another codec.
 
 ### Errors and resources
 

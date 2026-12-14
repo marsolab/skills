@@ -5,7 +5,7 @@
       "id": 0,
       "name": "postgres-api",
       "prompt": "Build a Go HTTP API with Chi, sqlc, goose, and PostgreSQL for creating and loading users.",
-      "expected_output": "Use HTTP, SQL, errors, logging, and testing guides inside golang. Keep driver generation and transaction types consistent, parameterize SQL, translate no-rows errors, bound requests, and wait for graceful shutdown.",
+      "expected_output": "Use HTTP, SQL, errors, logging, and testing guides inside golang. Keep driver generation and transaction types consistent, parameterize SQL, translate no-rows errors, use encoding/json/v2 for requests and responses, bound requests, and wait for graceful shutdown.",
       "files": []
     },
     {
@@ -83,6 +83,34 @@
       "name": "parser-fuzzing",
       "prompt": "Add tests and fuzzing for a port parser. Successful results must be between 1 and 65535.",
       "expected_output": "Read testing. Use named boundary cases, deterministic fuzz seeds and a bounded contract assertion, distinguish seed execution from a timed fuzz campaign, and use stdlib assertions for a dependency-free module.",
+      "files": []
+    },
+    {
+      "id": 12,
+      "name": "json-migration",
+      "prompt": "Add a JSON endpoint to a Go 1.27 service. Existing handlers reject unknown fields and trailing values. The worker uses an aliased encoding/json import and our test helpers call a third-party JSON codec directly. A vendored payment SDK uses encoding/json internally. Clients expect nil slices as null.",
+      "expected_output": "Use encoding/json/v2 throughout the service, worker, and tests. Migrate direct codec calls in project-owned code, including test helpers. Keep the payment SDK unchanged and exclude its internal v1 usage from migration findings. Test strict single-value decoding and preserve null for nil slices with explicit v2 options or tags.",
+      "files": []
+    },
+    {
+      "id": 13,
+      "name": "json-toolchain",
+      "prompt": "Migrate a Go library to JSON v2. Local and CI builds must still work on Go 1.24.",
+      "expected_output": "Explain that Go 1.24 lacks encoding/json/v2. Identify Go 1.25–1.26 with GOEXPERIMENT=jsonv2 or Go 1.27 by default. Report the blocked migration without silently raising the minimum version or substituting a different codec.",
+      "files": []
+    },
+    {
+      "id": 14,
+      "name": "semantic-rename",
+      "prompt": "Rename store.Load to Fetch across this Go workspace. A test imports store as db, declares a local Load, and checks the string Load.",
+      "expected_output": "Use gopls to resolve the declaration and references and preview the rename. Update the declaration and db.Load call, preserving the local variable and string. Inspect the diff, check diagnostics and test affected callers.",
+      "files": []
+    },
+    {
+      "id": 15,
+      "name": "interface-impact-review",
+      "prompt": "Review the impact of changing the Reader.Read signature in our Go module. Several unrelated types have a Read method. Do not edit files.",
+      "expected_output": "Use gopls definition, references and implementation to identify the target interface, implementations and callers. Separate unrelated names, report workspace or build coverage limits, and leave files unchanged.",
       "files": []
     }
   ]

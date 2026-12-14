@@ -111,6 +111,8 @@ Don't pay to format an attribute that won't be emitted. `LogValuer` is
 called only if the level is enabled:
 
 ```go
+import "encoding/json/v2"
+
 type LazyJSON struct{ v any }
 
 func (l LazyJSON) LogValue() slog.Value {

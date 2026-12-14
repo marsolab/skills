@@ -138,6 +138,8 @@ func main() {
 **LogValuer for expensive computations:**
 
 ```go
+import "encoding/json/v2"
+
 type LazyJSON struct{ v any }
 
 func (l LazyJSON) LogValue() slog.Value {

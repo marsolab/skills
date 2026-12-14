@@ -1,8 +1,8 @@
 # Go development workflow
 
-Use this guide for module/toolchain changes, package design, debugging,
-profiling, or building a Go application or library. Technical implementations
-live in the [topic index](../../SKILL.md#topic-guides).
+Use this guide for symbol navigation, refactoring, module/toolchain changes,
+package design, debugging, profiling, or building a Go application or library.
+Technical implementations live in the [topic index](../../SKILL.md#topic-guides).
 
 ## Establish the module and toolchain
 
@@ -35,6 +35,69 @@ git diff -- go.mod go.sum
 Commit `go.sum` with module changes. Keep local `replace` directives and local
 workspace paths out of distributable libraries unless the repository requires
 them. Use vendoring only where the project has chosen that distribution model.
+
+## Semantic navigation and refactoring
+
+Use an available gopls language server integration for the current workspace.
+For operations it does not expose, use the [gopls CLI](https://go.dev/gopls/command-line)
+from the affected module. Check `gopls version` and `gopls help <command>` for
+the installed syntax. Match workspace, build tags, and target platform to the
+project. CLI commands read saved files. Avoid overwriting unsaved editor work.
+
+### Resolve the target
+
+Use text search to locate candidates and inspect non-Go contracts. Use gopls
+to distinguish symbols with the same spelling. Substitute current positions
+in the examples below. CLI line and column numbers start at one.
+
+```bash
+gopls symbols store/store.go
+gopls semtok store/store.go
+gopls definition demo_test.go:10:8
+pos=store/store.go:3:6
+gopls references -d "$pos"
+```
+
+Use `semtok` when token roles are unclear. It classifies identifiers, keywords,
+and literals. Confirm identity with `definition` and `references`. For interface
+or method changes, inspect `gopls implementation "$pos"`. For a changed function,
+use `gopls call_hierarchy "$pos"` to trace callers and callees. Check other
+build configurations, external callers, reflection, and wire names separately
+when relevant. An empty result from a workspace with load errors is inconclusive.
+
+### Preview and apply
+
+For a rename, check the target and inspect the complete proposed diff first.
+
+```bash
+gopls prepare_rename "$pos"
+gopls rename -d "$pos" Fetch
+```
+
+Only for an authorized edit, run `gopls rename -w "$pos" Fetch` after checking
+scope, conflicts, and existing local changes. Recompute positions and preview
+again if the source changed. Keep reviews read-only.
+
+For extraction, inlining, or rewrites, list actions at the current selection.
+For example, select a literal and preview extracting it as a constant.
+
+```bash
+selection=store/store.go:3:27-3:29
+gopls codeaction -kind=refactor "$selection"
+gopls codeaction -kind=refactor.extract.constant -exec -diff "$selection"
+```
+
+`-exec` runs the first match. Narrow by kind and, if needed, `-title` until
+one intended action remains. Use `-diff` only to preview source edits. It does
+not sandbox arbitrary commands. Replace `-diff` with `-write` to apply a
+reviewed edit. Format changed Go code and inspect the resulting diff.
+
+Run `gopls check store/store.go demo_test.go` with the actual changed files,
+read the diagnostics, and test affected packages and callers. If gopls is
+missing, fails to load packages, or cannot express the change, check the
+workspace and toolchain first. Use Go AST and type information (`go/ast`,
+`go/types`, or `go/packages`) for unsupported transformations. Report any
+remaining coverage gaps.
 
 ## Package and API boundaries
 

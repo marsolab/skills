@@ -40,6 +40,20 @@ jobs:
       - name: Validate portable skills
         run: uv run scripts/validate-skills.py
 
+      - name: Check SQLite diagnostics and examples
+        working-directory: skills/sqlite
+        run: |
+          uvx ruff check scripts evals
+          uvx ruff format --check scripts evals
+          python3 -m json.tool evals/scenarios.json > /dev/null
+          /usr/bin/python3 -B -m unittest discover -s evals -v
+
+      - name: Check SQLite examples with a second runtime and sqlite-vec
+        working-directory: skills/sqlite
+        run: |
+          uv run --managed-python --python 3.12 --with sqlite-vec==0.1.6 \
+            python -B -m unittest discover -s evals -v
+
       - name: Check Rally terminal detection
         run: python3 -B -m unittest discover -s skills/rally/evals
 
@@ -280,7 +294,7 @@ jobs:
             exit 1
           fi
           if ! unzip -Z1 "$archive_name" \
-            | grep -Fqx "$SKILL_NAME/SKILL.md"; then
+            | grep -Fx "$SKILL_NAME/SKILL.md" > /dev/null; then
             echo "Archive is missing $SKILL_NAME/SKILL.md." >&2
             exit 1
           fi

@@ -112,6 +112,90 @@
       "prompt": "Review the impact of changing the Reader.Read signature in our Go module. Several unrelated types have a Read method. Do not edit files.",
       "expected_output": "Use gopls definition, references and implementation to identify the target interface, implementations and callers. Separate unrelated names, report workspace or build coverage limits, and leave files unchanged.",
       "files": []
+    },
+    {
+      "id": 16,
+      "name": "conc-pool",
+      "prompt": "Bound concurrent work and propagate task failures with sourcegraph/conc.",
+      "expected_output": "Configure positive capacity before Go, propagate context, define failure aggregation and panic behavior, wait for all tasks.",
+      "files": []
+    },
+    {
+      "id": 17,
+      "name": "testdeep-http",
+      "prompt": "Use go-testdeep to test an HTTP API returning an object.",
+      "expected_output": "Use tdhttp for status and body, typed operators for variable fields and exact framing tests when required.",
+      "files": []
+    },
+    {
+      "id": 18,
+      "name": "skip-proof",
+      "prompt": "Integration tests use t.Skip when Redis is absent. Prove they actually passed.",
+      "expected_output": "Run fresh JSON tests with a required integration gate, report missing or skipped services explicitly.",
+      "files": []
+    },
+    {
+      "id": 19,
+      "name": "json-preview",
+      "prompt": "Review JSON migration risks without editing any sources.",
+      "expected_output": "Inventory aliases, custom methods, generated code and tags. Preview only. Report wire risks.",
+      "files": []
+    },
+    {
+      "id": 20,
+      "name": "go127-json",
+      "prompt": "Port an experimental JSON format:emitnull tag to Go 1.27.",
+      "expected_output": "Remove the unsupported option. Test nil, empty and nested slices with explicit compatibility options.",
+      "files": []
+    },
+    {
+      "id": 21,
+      "name": "iterator-limit",
+      "prompt": "Take(0) opens a network cursor and Take(1) reads twice.",
+      "expected_output": "Return before iteration for nonpositive counts, stop at the last yielded item and test source read counts.",
+      "files": []
+    },
+    {
+      "id": 22,
+      "name": "typed-slog",
+      "prompt": "Log request metadata and a correlation ID without logging secrets.",
+      "expected_output": "Allowlist typed attributes, preserve derived loggers, test with a sentinel credential.",
+      "files": []
+    },
+    {
+      "id": 23,
+      "name": "workspace-hook",
+      "prompt": "Install a pre-commit hook in a nested module with a space in its name.",
+      "expected_output": "Resolve Git hook path, preserve existing hooks by default and run lint relative to the chosen module.",
+      "files": []
+    },
+    {
+      "id": 24,
+      "name": "benchmark-comparison",
+      "prompt": "Compare two benchmark files with missing samples and zero baselines.",
+      "expected_output": "Match benchmark, unit, package and CPU. Avoid fabricated percentages and distinguish medians from statistical evidence.",
+      "files": []
+    },
+    {
+      "id": 25,
+      "name": "database-retry",
+      "prompt": "A PostgreSQL transaction conflicts while calling a payment service.",
+      "expected_output": "Move remote effects out of retries, use stable idempotency keys, bound full-transaction retries and reconcile ambiguous commits.",
+      "files": []
+    },
+    {
+      "id": 26,
+      "name": "synctest-clock",
+      "prompt": "Test a timer deadline without sleeping in real time on Go 1.25.",
+      "expected_output": "Use testing/synctest and quiescence, check just before the deadline and at expiry.",
+      "files": []
+    },
+    {
+      "id": 27,
+      "name": "legacy-library",
+      "prompt": "Add tests to a dependency-free library that supports Go 1.21.",
+      "expected_output": "Use standard testing, no additional dependencies and run the actual oldest compiler.",
+      "files": []
     }
   ]
 }

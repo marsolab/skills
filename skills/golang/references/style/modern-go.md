@@ -157,15 +157,18 @@ func Filter[T any](seq iter.Seq[T], pred func(T) bool) iter.Seq[T] {
 
 func Take[T any](seq iter.Seq[T], n int) iter.Seq[T] {
     return func(yield func(T) bool) {
-        i := 0
+        if n <= 0 {
+            return
+        }
+        remaining := n
         for v := range seq {
-            if i >= n {
-                return
-            }
             if !yield(v) {
                 return
             }
-            i++
+            remaining--
+            if remaining == 0 {
+                return
+            }
         }
     }
 }

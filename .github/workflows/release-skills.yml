@@ -1,6 +1,8 @@
 name: Validate and Release Skills
 
 on:
+  schedule:
+    - cron: '21 3 * * 1'
   pull_request:
   push:
     branches:
@@ -21,8 +23,119 @@ defaults:
     shell: bash
 
 jobs:
+  go-scope:
+    name: Select Go checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      versions: ${{ steps.select.outputs.versions }}
+      full: ${{ steps.select.outputs.full }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - id: select
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          full=true
+          if [[ -n "$BASE" ]] && git cat-file -e "$BASE^{commit}" 2>/dev/null; then
+            if git diff --quiet "$BASE" HEAD -- skills/golang .github/workflows/release-skills.yml; then
+              full=false
+            fi
+          fi
+          echo "full=$full" >> "$GITHUB_OUTPUT"
+          if [[ "$full" == true ]]; then
+            echo 'versions=["1.21.x","1.23.x","1.24.x","1.25.x","1.26.x","1.27.x"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'versions=["1.27.x"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  go-examples:
+    name: Go examples ${{ matrix.version }}
+    needs: go-scope
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ${{ fromJSON(needs.go-scope.outputs.versions) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GOTOOLCHAIN: local
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.version }}
+          cache-dependency-path: skills/golang/evals/fixtures/go.sum
+      - name: Run Markdown examples with the race detector
+        run: python3 -B skills/golang/evals/examples.py
+
+  go-tools:
+    name: Go tools and integration
+    needs: go-scope
+    if: needs.go-scope.outputs.full == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_PASSWORD: fixture
+          POSTGRES_DB: fixture
+        ports:
+          - 5432/tcp
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fixture"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379/tcp
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 5s --health-timeout 5s --health-retries 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.27.x'
+          cache-dependency-path: skills/golang/evals/integration/go.sum
+      - name: Install pinned Go tools
+        run: |
+          curl --fail --silent --show-error --location --retry 3 \
+            https://github.com/golangci/golangci-lint/releases/download/v2.16.0/golangci-lint-2.16.0-linux-amd64.tar.gz \
+            -o "$RUNNER_TEMP/lint.tar.gz"
+          echo "9bb2f6f4a1d527a30f4dbf185efcb6435e86578f3bef62eb0a476467ca15e758  $RUNNER_TEMP/lint.tar.gz" | sha256sum --check
+          tar -xzf "$RUNNER_TEMP/lint.tar.gz" -C "$RUNNER_TEMP" golangci-lint-2.16.0-linux-amd64/golangci-lint
+          echo "$RUNNER_TEMP/golangci-lint-2.16.0-linux-amd64" >> "$GITHUB_PATH"
+          go install golang.org/x/tools/gopls@v0.23.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Check Go tools, profiles and hooks
+        working-directory: skills/golang
+        run: |
+          gopls version
+          golangci-lint version
+          for config in assets/lint/*.yml; do golangci-lint config verify -c "$config"; done
+          shellcheck scripts/go-skill scripts/*/*.sh
+          python3 -m json.tool evals/evals.json > /dev/null
+          test -z "$(gofmt -l scripts/tool evals)"
+          (cd scripts/tool && go vet ./... && golangci-lint run -c ../../assets/lint/standard.yml ./...)
+          (cd evals && go test -race -count=1 -timeout=5m -v ./...)
+      - name: Require PostgreSQL, SQLite and Redis
+        working-directory: skills/golang
+        env:
+          TEST_DATABASE_URL: postgres://postgres:fixture@127.0.0.1:${{ job.services.postgres.ports['5432'] }}/fixture?sslmode=disable
+          TEST_REDIS_ADDR: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
+        run: scripts/go-skill test --require-integration --race evals/integration
+
   validate:
     name: Validate skills
+    needs: [go-scope, go-examples, go-tools]
+    if: >-
+      !cancelled() && github.event_name != 'schedule' &&
+      needs.go-examples.result == 'success' &&
+      (needs.go-tools.result == 'success' || needs.go-scope.outputs.full == 'false')
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
@@ -105,7 +218,7 @@ jobs:
 
   publish-plugins:
     name: Publish plugin marketplace
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     needs: plugins
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -124,7 +237,7 @@ jobs:
 
   detect-changes:
     name: Detect changed skills
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.event_name != 'pull_request' && github.event_name != 'schedule' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     timeout-minutes: 5
     outputs:

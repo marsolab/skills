@@ -2,8 +2,6 @@
 
 Errors are values. Treat them with the same care as any other return.
 
-For the comprehensive reference, see [error-handling.md](error-handling.md).
-
 ## The four rules
 
 1. **Check every returned error.** No exceptions for "this can't fail."
@@ -123,8 +121,7 @@ func Ping(ctx context.Context, addr string) (pong Pong, rErr error) {
 ```
 
 `errors.Join` keeps the body's error and appends the close failure; if
-both are nil the result is nil. This is the only form that surfaces a
-cleanup failure without swallowing the original error.
+both are nil the result is nil. Explicit cleanup with errors.Join also works.
 
 ```go
 // BAD — discards a real error and silences the linter to do it
@@ -187,3 +184,22 @@ Acceptable panic uses:
 | Returning HTTP status codes from typed errors | [HTTP](../http/guide.md) |
 | Wrapping `sql.ErrNoRows` etc. at the data layer | [SQL](../sql/guide.md) |
 | General Go idioms and naming | [Style](../style/guide.md) |
+
+## Preserve independent failures
+
+```go
+func writeAndClose(w io.WriteCloser, data []byte) (err error) {
+    defer func() {
+        if closeErr := w.Close(); closeErr != nil {
+            err = errors.Join(err, fmt.Errorf("close: %w", closeErr))
+        }
+    }()
+    if _, err := w.Write(data); err != nil {
+        return fmt.Errorf("write: %w", err)
+    }
+    return nil
+}
+```
+
+On Go 1.26+ errors.AsType can extract typed errors directly. Keep errors.As
+for earlier targets and test both wrapped and joined failures.

@@ -1,0 +1,45 @@
+version: "2"
+
+run:
+  tests: true
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - unused
+    - errcheck
+    - errorlint
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    - gosec
+    - contextcheck
+    - exhaustive
+    - gocognit
+    - funlen
+    - wrapcheck
+    - mnd
+    - revive
+    - wsl_v5
+  settings:
+    exhaustive:
+      default-signifies-exhaustive: false
+      ignore-constants: ["^_$"]
+      ignore-types: ["^(Error|StatusCode)$"]
+      package-scope-only: false
+    gocognit:
+      min-complexity: 20
+    funlen:
+      lines: 100
+      statements: 50
+    errcheck:
+      check-blank: true
+      disable-default-exclusions: true
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true

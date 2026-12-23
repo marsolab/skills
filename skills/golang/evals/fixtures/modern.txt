@@ -1,0 +1,46 @@
+package examples
+
+import (
+	"context"
+	"encoding/json/jsontext"
+	"encoding/json/v2"
+	"errors"
+	"fmt"
+	"io"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"testing"
+	"testing/synctest"
+	"time"
+)
+
+func TestWire(t *testing.T) {
+	data, err := encodeEnvelope(Envelope{})
+	if err != nil || string(data) != `{"items":null}` {
+		t.Fatalf("%s %v", data, err)
+	}
+	for _, bad := range []string{`{"items":[]} {}`, `{"items":[],"items":[]}`, `{"Items":[]}`, `{"unknown":0}`} {
+		if _, err = decodeEnvelope(strings.NewReader(bad)); err == nil {
+			t.Errorf("accepted %s", bad)
+		}
+	}
+	count := 0
+	if err := consume(strings.NewReader("{}\n{}"), func(Envelope) error { count++; return nil }); err != nil || count != 2 {
+		t.Fatalf("%d %v", count, err)
+	}
+	if err := consume(strings.NewReader("{}\n{"), func(Envelope) error { return nil }); err == nil {
+		t.Fatal("accepted truncated JSON")
+	}
+}
+
+func TestBodyLimit(t *testing.T) {
+	req := httptest.NewRequest("POST", "/", strings.NewReader(`{"items":["long"]}`))
+	body := http.MaxBytesReader(httptest.NewRecorder(), req.Body, 5)
+	defer body.Close()
+	_, err := decodeEnvelope(body)
+	var tooLarge *http.MaxBytesError
+	if !errors.As(err, &tooLarge) {
+		t.Fatal(err)
+	}
+}

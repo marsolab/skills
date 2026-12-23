@@ -1,94 +1,73 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-usage() {
-    cat <<'USAGE'
-Usage: setup_golangci_lint.sh [project-root] [--force] [--hook] [--force-hook]
-
-Copy the bundled golangci-lint v2 configuration into a Go project.
-  --force       Replace an existing .golangci.yml or .golangci.yaml.
-  --hook        Install a pre-commit hook in the repository's Git hook path.
-  --force-hook  Replace an existing pre-commit hook (requires --hook).
-
-Tools are not installed and Makefiles are not changed by this helper.
-USAGE
-}
-
-project_arg=.
-project_set=false
+die() { echo "$*" >&2; exit 2; }
 force=false
-install_hook=false
-force_hook=false
+hook=false
+replace_hook=false
+profile=standard
+target=
 for arg in "$@"; do
     case "$arg" in
         --force) force=true ;;
-        --hook) install_hook=true ;;
-        --force-hook) force_hook=true ;;
-        -h|--help) usage; exit 0 ;;
-        --*) echo "Unknown option: $arg" >&2; usage >&2; exit 2 ;;
-        *)
-            if "$project_set"; then
-                echo "Only one project root may be specified" >&2
-                exit 2
-            fi
-            project_arg=$arg
-            project_set=true
-            ;;
+        --hook) hook=true ;;
+        --force-hook) replace_hook=true ;;
+        --profile=standard|--profile=strict) profile=${arg#*=} ;;
+        -h|--help)
+            echo "Usage: setup_golangci_lint.sh [module] [--profile=standard|strict] [--force] [--hook [--force-hook]]"
+            exit 0 ;;
+        -*) die "Unsupported option: $arg" ;;
+        *) [[ -z "$target" ]] || die "Specify one module"; target=$arg ;;
     esac
 done
-
-if "$force_hook" && ! "$install_hook"; then
-    echo "--force-hook requires --hook" >&2
-    exit 2
-fi
-if [[ ! -d "$project_arg" ]]; then
-    echo "Project directory not found: $project_arg" >&2
-    exit 2
-fi
-project_root=$(cd "$project_arg" && pwd)
-if [[ ! -f "$project_root/go.mod" ]]; then
-    echo "Run setup in the target Go module (go.mod is required)" >&2
-    exit 2
-fi
-script_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
-config_source="$script_dir/../../assets/lint/golangci.yml"
-config_target="$project_root/.golangci.yml"
-alternate_config="$project_root/.golangci.yaml"
-if ! "$force" && { [[ -e "$config_target" || -L "$config_target" ]] || [[ -e "$alternate_config" || -L "$alternate_config" ]]; }; then
-    echo "Existing lint configuration preserved; use --force to replace it" >&2
-    exit 2
-fi
-
-hook_path=
-if "$install_hook"; then
-    if ! git -C "$project_root" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
-        echo "Hook installation requires a Git worktree" >&2
-        exit 2
+if "$replace_hook" && ! "$hook"; then die "--force-hook requires --hook"; fi
+root=$(cd "${target:-.}" && pwd -P)
+[[ -f "$root/go.mod" ]] || die "Expected a module directory containing go.mod"
+source_dir=$(cd "$(dirname "${BASH_SOURCE[0]}")/../../assets/lint" && pwd)
+source_file="$source_dir/$profile.yml"
+[[ -f "$source_file" ]] || die "Missing profile $profile"
+config="$root/.golangci.yml"
+for path in "$root"/.golangci.{yml,yaml,toml,json}; do
+    [[ ! -L "$path" ]] || die "Refusing to replace symlink $path"
+    if [[ -e "$path" ]]; then
+        "$force" || die "Existing configuration preserved: $path"
+        [[ -f "$path" && "$path" == "$config" ]] || die "Resolve alternate configuration explicitly: $path"
     fi
-    hook_dir=$(cd "$project_root" && git rev-parse --git-path hooks)
-    if [[ "$hook_dir" != /* ]]; then
-        hook_dir="$project_root/$hook_dir"
+done
+if "$hook"; then
+    repo=$(git -C "$root" rev-parse --show-toplevel)
+    hook_dir=$(git -C "$repo" rev-parse --git-path hooks)
+    if [[ "$hook_dir" != /* ]]; then hook_dir="$repo/$hook_dir"; fi
+    destination="$hook_dir/pre-commit"
+    [[ ! -L "$destination" ]] || die "Refusing to replace a hook symlink"
+    if [[ -e "$destination" ]]; then
+        "$replace_hook" && [[ -f "$destination" ]] || die "Existing hook preserved"
     fi
-    hook_path="$hook_dir/pre-commit"
-    if ! "$force_hook" && [[ -e "$hook_path" || -L "$hook_path" ]]; then
-        echo "Existing hook preserved; use --force-hook with --hook to replace it" >&2
-        exit 2
-    fi
+    relative=$(git -C "$root" rev-parse --show-prefix)
 fi
-
-cp "$config_source" "$config_target"
-if "$force" && [[ -e "$alternate_config" || -L "$alternate_config" ]]; then
-    rm "$alternate_config"
+if command -v golangci-lint >/dev/null; then
+    golangci-lint config verify --config "$source_file"
 fi
-printf 'Copied configuration to %s\n' "$config_target"
-if "$install_hook"; then
-    mkdir -p "$(dirname "$hook_path")"
-    cat > "$hook_path" <<'HOOK'
-#!/usr/bin/env bash
-set -euo pipefail
-exec golangci-lint run --config=.golangci.yml ./...
-HOOK
-    chmod +x "$hook_path"
-    printf 'Installed pre-commit hook at %s\n' "$hook_path"
+temp_config=$(mktemp "$root/.golangci.XXXXXX")
+temp_hook=
+cleanup() {
+    if [[ -f "$temp_config" ]]; then rm "$temp_config"; fi
+    if [[ -n "$temp_hook" && -f "$temp_hook" ]]; then rm "$temp_hook"; fi
+}
+trap cleanup EXIT
+cat "$source_file" > "$temp_config"
+if "$hook"; then
+    mkdir -p "$hook_dir"
+    temp_hook=$(mktemp "$hook_dir/pre-commit.XXXXXX")
+    {
+        printf '%s\n' '#!/usr/bin/env bash' 'set -euo pipefail'
+        printf 'cd -- %q\n' "./$relative"
+        echo 'exec golangci-lint run --config=.golangci.yml ./...'
+    } > "$temp_hook"
+    chmod +x "$temp_hook"
 fi
-printf 'Use a compatible golangci-lint v2 installation and align settings with go.mod.\n'
+mv "$temp_config" "$config"
+printf 'Installed %s at %s\n' "$profile" "$config"
+if "$hook"; then
+    mv "$temp_hook" "$destination"
+    printf 'Installed hook at %s\n' "$destination"
+fi

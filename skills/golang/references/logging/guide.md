@@ -4,8 +4,6 @@ Use `log/slog` (stdlib since Go 1.21) for structured logging. Pass the
 logger as an explicit dependency; the package-level global is a code
 smell.
 
-For the comprehensive reference, see [logging.md](logging.md).
-
 ## Three rules
 
 1. **Logger is a dependency**, not a global. Inject `*slog.Logger`
@@ -82,10 +80,12 @@ A simple middleware that pulls request ID into every log line via a
 context handler:
 
 ```go
+type requestIDKey struct{}
+
 type ctxHandler struct{ slog.Handler }
 
 func (h ctxHandler) Handle(ctx context.Context, r slog.Record) error {
-    if id, ok := ctx.Value(reqIDKey).(string); ok {
+    if id, ok := ctx.Value(requestIDKey{}).(string); ok {
         r.AddAttrs(slog.String("request_id", id))
     }
     return h.Handler.Handle(ctx, r)
@@ -105,29 +105,28 @@ context enrichment when a caller derives a logger with `With` or `WithGroup`.
 Context-aware logging does not automatically serialize all context values.
 See the [Handler contract](https://pkg.go.dev/log/slog#Handler).
 
-## LogValuer — defer expensive formatting
-
-Don't pay to format an attribute that won't be emitted. `LogValuer` is
-called only if the level is enabled:
+## Allowlist log fields
 
 ```go
-import "encoding/json/v2"
-
-type LazyJSON struct{ v any }
-
-func (l LazyJSON) LogValue() slog.Value {
-    data, err := json.Marshal(l.v)
-    if err != nil {
-        return slog.StringValue("<unserializable>")
-    }
-    return slog.StringValue(string(data))
+type RequestMeta struct {
+    Method, Route string
+    ContentLength int64
 }
 
-logger.Debug("request body", slog.Any("body", LazyJSON{req}))
+func (m RequestMeta) LogValue() slog.Value {
+    return slog.GroupValue(
+        slog.String("method", m.Method),
+        slog.String("route", m.Route),
+        slog.Int64("content_length", m.ContentLength),
+    )
+}
 ```
 
-Only log an explicitly redacted representation. Credentials, cookies, tokens,
-and arbitrary request bodies should not become attributes.
+Use a route template and approved metadata only. Avoid arbitrary request
+objects, raw paths, headers, cookies, bodies and unfiltered errors. Apply
+ReplaceAttr as defense in depth. Clone a record before independent mutations
+in fan-out handlers. Test With, WithGroup and concurrent use with slogtest
+and assert that sentinel secrets never reach the sink.
 
 ## Levels — keep it simple
 

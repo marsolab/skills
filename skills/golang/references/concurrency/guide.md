@@ -4,7 +4,8 @@ Goroutines are cheap; goroutine *lifecycle* is the hard part. Every
 goroutine you start owns resources (memory, locks, file descriptors) until
 it exits.
 
-For the comprehensive reference, see [concurrency.md](concurrency.md).
+See [sourcegraph/conc](conc.md) for structured pools and [coordination](coordination.md)
+for pipelines, ownership and shutdown.
 
 ## The single most important rule
 
@@ -28,7 +29,7 @@ go func() {
             if !ok {
                 return
             }
-            process(work)
+            process(ctx, work)
         }
     }
 }()
@@ -118,19 +119,26 @@ the others can short-circuit.
 - Receiving from a closed channel returns the zero value immediately.
 
 ```go
-ch := make(chan Result)
-go func() {
-    defer close(ch)              // owner closes
-    for _, x := range inputs {
-        select {
-        case ch <- compute(x):
-        case <-ctx.Done():
-            return
-        }
+func sendComputed(ctx context.Context, out chan<- int, x int,
+    compute func(context.Context, int) (int, error)) error {
+    if err := ctx.Err(); err != nil {
+        return err
     }
-}()
-for r := range ch { ... }
+    value, err := compute(ctx, x)
+    if err != nil {
+        return err
+    }
+    select {
+    case out <- value:
+        return nil
+    case <-ctx.Done():
+        return ctx.Err()
+    }
+}
 ```
+
+A select evaluates send expressions before choosing a case. Pass context
+through expensive work. If both cases are ready, cancellation has no priority.
 
 ## Mutex patterns
 
@@ -160,8 +168,8 @@ func (c *Cache) Get(k string) (Item, bool) {
   or shadow it. Go 1.22+ gives variables declared by the loop a fresh value
   per iteration; variables assigned with `=` still share storage.
 - **Forgetting `defer cancel()`** — leaks the context's resources.
-- **Map writes from multiple goroutines** — Go's runtime detects and
-  panics. Use a mutex or `sync.Map`.
+- **Map writes from multiple goroutines** — this is a race and may cause a
+  fatal runtime error. Use a mutex or `sync.Map`.
 - **Repeated timers** — `time.After` allocates a timer per call. Go 1.23+
   collects unreachable timers; older behavior retains them until they fire.
   Reuse a timer for measured allocation pressure or explicit reset/stop control,

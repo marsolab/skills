@@ -113,13 +113,15 @@ class PluginDistributionTest(unittest.TestCase):
                                         executable, (ROOT / path).stat().st_mode & 0o111
                                     )
                             if "golang" in expected:
-                                self.assertIn(
-                                    "skills/golang/scripts/testing/run_tests.sh",
-                                    entries,
-                                )
-                                self.assertIn(
-                                    "skills/golang/assets/lint/golangci.yml", entries
-                                )
+                                for resource in (
+                                    "scripts/testing/run_tests.sh",
+                                    "scripts/go-skill",
+                                    "scripts/tool/go.mod",
+                                    "scripts/tool/main.go",
+                                    "assets/lint/standard.yml",
+                                    "assets/lint/strict.yml",
+                                ):
+                                    self.assertIn(f"skills/golang/{resource}", entries)
                             if "mactidy" in expected:
                                 self.assertIn(
                                     "skills/mactidy/scripts/mactidy-cli/Cargo.lock",

@@ -1,0 +1,166 @@
+package examples
+
+import (
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
+	"strings"
+	"sync"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/maxatome/go-testdeep/helpers/tdhttp"
+	"github.com/maxatome/go-testdeep/td"
+	"github.com/sourcegraph/conc/pool"
+	"go.uber.org/goleak"
+)
+
+func TestMain(m *testing.M) { goleak.VerifyTestMain(m) }
+
+func TestCancelled(t *testing.T) {
+	ctx, cancel := context.WithCancel(context.Background())
+	cancel()
+	err := sendComputed(ctx, nil, 0, func(context.Context, int) (int, error) {
+		t.Fatal("computed after cancellation")
+		return 0, nil
+	})
+	td.CmpErrorIs(t, err, context.Canceled)
+}
+
+func TestBatch(t *testing.T) {
+	var live atomic.Int32
+	ready := make(chan struct{})
+	fail := errors.New("stop")
+	err := batch(context.Background(), 2, []int{1, 2, 3}, func(ctx context.Context, id int) error {
+		if live.Add(1) > 2 {
+			t.Error("exceeded limit")
+		}
+		defer live.Add(-1)
+		if id == 1 {
+			close(ready)
+			<-ctx.Done()
+			return ctx.Err()
+		}
+		<-ready
+		return fail
+	})
+	td.CmpErrorIs(t, err, fail)
+	td.Cmp(t, live.Load(), int32(0))
+}
+
+func TestPoolPanic(t *testing.T) {
+	defer func() {
+		if recover() == nil {
+			t.Error("missing propagated panic")
+		}
+	}()
+	_ = batch(context.Background(), 1, []int{1}, func(context.Context, int) error { panic("task") })
+}
+
+func TestClosedQueue(t *testing.T) {
+	jobs := make(chan int)
+	close(jobs)
+	err := drain(context.Background(), jobs, func(context.Context, int) error {
+		t.Fatal("received work after close")
+		return nil
+	})
+	td.CmpNoError(t, err)
+}
+
+func TestCache(t *testing.T) {
+	c := NewCache[int, int]()
+	var wg sync.WaitGroup
+	for i := 0; i < 20; i++ {
+		wg.Add(1)
+		go func(id int) {
+			defer wg.Done()
+			c.mu.Lock()
+			c.items[id] = cacheItem[int]{value: id, expiresAt: time.Now().Add(time.Hour)}
+			c.mu.Unlock()
+			if v, ok := c.Get(id); !ok || v != id {
+				t.Error("unexpected value", id)
+			}
+		}(i)
+	}
+	wg.Wait()
+	c.items[0] = cacheItem[int]{expiresAt: time.Now().Add(-time.Second)}
+	if _, ok := c.Get(0); ok {
+		t.Error("expired item")
+	}
+}
+
+type broken struct{ write, close error }
+
+func (b broken) Write([]byte) (int, error) { return 0, b.write }
+func (b broken) Close() error              { return b.close }
+
+func TestCleanup(t *testing.T) {
+	w := broken{io.ErrShortWrite, io.ErrClosedPipe}
+	err := writeAndClose(w, []byte("x"))
+	td.CmpErrorIs(t, err, w.write)
+	td.CmpErrorIs(t, err, w.close)
+}
+
+func TestDerivedLogger(t *testing.T) {
+	var out bytes.Buffer
+	logger := slog.New(ctxHandler{slog.NewJSONHandler(&out, nil)}).With("service", "api").WithGroup("http")
+	ctx := context.WithValue(context.Background(), requestIDKey{}, "rid-7")
+	req := httptest.NewRequest("POST", "/users?token=SECRET", strings.NewReader("SECRET"))
+	req.Header.Set("Authorization", "SECRET")
+	logger.InfoContext(ctx, "request", slog.Any("meta", RequestMeta{req.Method, "/users", req.ContentLength}))
+	for _, want := range []string{`"service":"api"`, `"http":`, `"request_id":"rid-7"`, `"method":"POST"`} {
+		if !strings.Contains(out.String(), want) {
+			t.Error("missing", want)
+		}
+	}
+	if strings.Contains(out.String(), "SECRET") {
+		t.Fatal("secret in logs")
+	}
+}
+
+func TestShutdown(t *testing.T) {
+	started, release := make(chan struct{}), make(chan struct{})
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		close(started)
+		<-release
+		w.WriteHeader(http.StatusNoContent)
+	}))
+	defer srv.Close()
+	result := make(chan error, 1)
+	go func() {
+		r, err := srv.Client().Get(srv.URL)
+		if err == nil {
+			if r.StatusCode != 204 {
+				t.Error(r.StatusCode)
+			}
+			err = r.Body.Close()
+		}
+		result <- err
+	}()
+	<-started
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	stopped := make(chan error, 1)
+	listenerClosed := make(chan struct{})
+	srv.Config.RegisterOnShutdown(func() { close(listenerClosed) })
+	// Use the same shutdown coordinator with a real listener.
+	go func() {
+		stopped <- serveUntilCancelled(ctx, srv.Config, func() error {
+			<-listenerClosed
+			return http.ErrServerClosed
+		})
+	}()
+	shutting := make(chan struct{})
+	srv.Config.RegisterOnShutdown(func() { close(shutting) })
+	cancel()
+	<-shutting
+	close(release)
+	td.CmpNoError(t, <-result)
+	td.CmpNoError(t, <-stopped)
+}

@@ -1,8 +1,7 @@
 # Full-text and vector search
 
-FTS5 ships with SQLite; **`sqlite-vec`** is a small extension that
-adds vector kNN. Together they make a respectable hybrid search
-stack you can embed anywhere SQLite runs.
+Probe FTS5 in the target build. For hybrid ranking, also check whether the
+deployment can load or statically link sqlite-vec.
 
 ## FTS5 basics
 
@@ -11,10 +10,10 @@ stack you can embed anywhere SQLite runs.
 | Mode | Source rows | Pros | Cons |
 |---|---|---|---|
 | **External-content** (`content='posts'`) | Live in the source table | One copy of data; FTS5 is just an index | Need triggers to keep in sync |
-| **Contentless** (`content=''`) | Stored only in FTS5 | Compact; good for ephemeral search | Cannot reconstruct original text |
+| **Contentless** (`content=''`) | No stored source text | Compact; good for ephemeral search | Cannot reconstruct original text |
 | Standalone (default) | FTS5 owns the data | Simplest | Data duplicated |
 
-External-content is the right default for most apps.
+Use external content when the application already owns the source rows.
 
 ### Creating an external-content FTS5 table
 
@@ -63,14 +62,15 @@ content table without touching the source.
 
 ### Backfilling
 
-After dropping/recreating an FTS5 index:
+Triggers only process future changes. For an existing posts table create
+the virtual table, install all triggers and rebuild in the same migration
+transaction. Check MATCH against old rows, updates and deletes:
 
 ```sql
 INSERT INTO posts_fts(posts_fts) VALUES ('rebuild');
 ```
 
-That repopulates from the source table. For incremental
-maintenance use `'optimize'`:
+That repopulates from the source table. For occasional segment compaction use `'optimize'`:
 
 ```sql
 INSERT INTO posts_fts(posts_fts) VALUES ('optimize');
@@ -83,7 +83,7 @@ INSERT INTO posts_fts(posts_fts) VALUES ('optimize');
 | `unicode61` (default) | Language-agnostic; lowercases; strips diacritics with `remove_diacritics 2` |
 | `porter` | English stemming; `running` → `run` |
 | `trigram` | 3-char shingles; substring (`LIKE '%foo%'`) replacement, requires 3.34+ |
-| `ascii` | Fastest, ASCII only |
+| `ascii` | ASCII case folding |
 | custom | Implement `fts5_tokenizer` via the C API |
 
 Multi-language stemming usually means installing a custom
@@ -92,7 +92,7 @@ tokenizer (snowball-stemmer-based or Lucene's analyzers ported).
 ```sql
 -- Substring search
 CREATE VIRTUAL TABLE files_fts USING fts5(
-    path, content,
+    path, body,
     tokenize='trigram'
 );
 
@@ -104,7 +104,7 @@ SELECT * FROM files_fts WHERE files_fts MATCH 'foo';
 
 FTS5's query syntax supports phrases, AND/OR, NEAR, prefix:
 
-```
+```text
 quick fox             -- both terms (AND by default)
 "quick brown fox"     -- exact phrase
 fox NOT lazy          -- exclusion
@@ -136,15 +136,8 @@ default for blog/article search.
 returns a highlighted excerpt. `highlight(table, column_idx, start, end)`
 returns the full text with all matches marked.
 
-### Index maintenance
-
-```sql
-PRAGMA wal_checkpoint(PASSIVE);
-INSERT INTO posts_fts(posts_fts) VALUES ('optimize');
-ANALYZE posts_fts;
-```
-
-Run nightly on busy indexes. `optimize` merges b-tree segments.
+Bind MATCH values. Escape phrase syntax for literal searches and sanitize
+snippets before HTML rendering. Account for the cost of segment compaction.
 
 ## Vector search with sqlite-vec
 
@@ -155,9 +148,8 @@ in WASM and mobile.
 
 ### Loading the extension
 
-```sql
-.load ./vec0
--- or in code: sqlite3_load_extension(db, "./vec0", "sqlite3_vec_init", &err)
+```bash
+sqlite3 app.db -cmd ".load ./vec0"
 ```
 
 ### Schema
@@ -185,8 +177,8 @@ VALUES (?, vec_f32(?));        -- pass a 4*dim-byte BLOB or JSON array
 SELECT post_id, distance
 FROM vec_posts
 WHERE embedding MATCH vec_f32(:query_embedding)
-ORDER BY distance
-LIMIT 10;
+AND k = 10
+ORDER BY distance;
 ```
 
 Distance metric defaults to L2 (Euclidean). Use cosine via
@@ -217,18 +209,22 @@ Fusion (RRF)**:
 WITH
   kw AS (
     SELECT rowid AS id,
-           row_number() OVER (ORDER BY bm25(posts_fts)) AS rk
+           row_number() OVER (ORDER BY rank, rowid) AS rk
     FROM posts_fts
     WHERE posts_fts MATCH :query
+    ORDER BY rank, rowid
     LIMIT 100
   ),
-  vec AS (
-    SELECT post_id AS id,
-           row_number() OVER (ORDER BY distance) AS rk
+  nearest AS MATERIALIZED (
+    SELECT post_id, distance
     FROM vec_posts
     WHERE embedding MATCH vec_f32(:query_embedding)
+    AND k = 100
     ORDER BY distance
-    LIMIT 100
+  ),
+  vec AS (
+    SELECT post_id AS id, row_number() OVER (ORDER BY distance,post_id) AS rk
+    FROM nearest
   ),
   fused AS (
     SELECT id, sum(1.0 / (60 + rk)) AS score
@@ -237,7 +233,7 @@ WITH
   )
 SELECT p.id, p.title, fused.score
 FROM fused JOIN posts p ON p.id = fused.id
-ORDER BY fused.score DESC
+ORDER BY fused.score DESC, fused.id
 LIMIT 20;
 ```
 
@@ -248,26 +244,14 @@ canonical default from the original RRF paper.
 
 To **boost** one signal over the other:
 
-```
+```text
 score = α * 1/(60+kw_rk) + (1-α) * 1/(60+vec_rk)
 ```
 
-## When to skip SQLite vector search
+## Validate retrieval
 
-`sqlite-vec` is brute-force kNN — fast up to a few million
-rows, slow beyond that. If you have hundreds of millions of
-vectors, use a dedicated vector DB (pgvector with HNSW, Qdrant,
-Weaviate, LanceDB). For the laptop-, mobile-, and edge-scale
-cases SQLite excels at, brute force is plenty.
-
-## Auxiliary helpers
-
-`vec0` virtual tables expose useful functions:
-
-```sql
-SELECT vec_length(embedding)            FROM vec_posts WHERE post_id = 1;
-SELECT vec_distance_l2(a, b)            FROM …;
-SELECT vec_distance_cosine(a, b)        FROM …;
-SELECT vec_normalize(embedding)         FROM …;
-SELECT vec_quantize_binary(embedding)   FROM …;     -- → bit[]
-```
+Pin the sqlite-vec build and test k, dimensions and distance ordering on
+known vectors. Keep embedding model, normalization and version consistent.
+Apply authorization and tenant filters before returning results and before
+candidate limits where supported. Measure recall and latency on representative
+data. Compare a dedicated ANN index when exact scans miss latency targets.

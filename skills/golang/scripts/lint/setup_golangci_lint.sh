@@ -40,7 +40,9 @@ if "$hook"; then
     destination="$hook_dir/pre-commit"
     [[ ! -L "$destination" ]] || die "Refusing to replace a hook symlink"
     if [[ -e "$destination" ]]; then
-        "$replace_hook" && [[ -f "$destination" ]] || die "Existing hook preserved"
+        if ! "$replace_hook" || [[ ! -f "$destination" ]]; then
+            die "Existing hook preserved"
+        fi
     fi
     relative=$(git -C "$root" rev-parse --show-prefix)
 fi

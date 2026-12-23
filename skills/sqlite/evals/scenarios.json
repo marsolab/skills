@@ -1,0 +1,34 @@
+[
+  {
+    "prompt": "Our Go API hits database is locked with 40 concurrent requests. Fix it.",
+    "expect": ["Identify driver, pool waits, transaction ownership and lock phase", "Reproduce with two connections", "Avoid an unconditional timeout increase"]
+  },
+  {
+    "prompt": "Our payment ledger needs faster commits. Enable synchronous NORMAL.",
+    "expect": ["Explain acknowledged commit loss under power failure", "Confirm durability objective before changing it", "Measure batching at equal durability"]
+  },
+  {
+    "prompt": "Convert the parent table to STRICT in a migration managed by a framework.",
+    "expect": ["Check actual transaction boundaries", "Restore dependencies and FK state", "Rollback on returned violations and test recovery"]
+  },
+  {
+    "prompt": "The email worker crashed after delivery and another worker took the job.",
+    "expect": ["Demonstrate stale acknowledgement rejection", "Use a stable downstream idempotency key", "Bound attempts after expiry"]
+  },
+  {
+    "prompt": "The WAL is 8 GiB. Can we delete it?",
+    "expect": ["Preserve committed frames", "Distinguish retained allocation from checkpoint backlog", "Identify long-lived readers"]
+  },
+  {
+    "prompt": "Search only finds posts created after yesterday's migration.",
+    "expect": ["Inspect external-content triggers", "Plan a controlled rebuild", "Test old rows, edits and deletes with MATCH"]
+  },
+  {
+    "prompt": "Inspect a customer-uploaded SQLite file with unknown schema.",
+    "expect": ["Isolate untrusted input and resource use", "Keep extensions disabled", "Avoid disclosing schema literals"]
+  },
+  {
+    "prompt": "A plan shows SCAN. Add an index to make our export faster.",
+    "expect": ["Check actual selectivity and ordering", "Compare representative timings and storage cost", "Verify result equivalence"]
+  }
+]

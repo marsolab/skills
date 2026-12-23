@@ -309,3 +309,11 @@ needed; do not assume the pointer option applies to every driver.
 | Logging slow queries with attrs | [Logging](../logging/guide.md) |
 | Connection pool lifecycle, graceful shutdown | [Concurrency](../concurrency/guide.md) |
 | General Go idioms and naming | [Style](../style/guide.md) |
+
+## Production checks
+
+Plan capacity, migrations, locking and dialect-specific work with
+[database operations](operations.md). Use small consumer interfaces even
+when sqlc generates a broad Querier. Verify actual sqlc signatures after
+generation. Run down only in a disposable migration rehearsal or a planned
+rollback. A rollback can discard data.

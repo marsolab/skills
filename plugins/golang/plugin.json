@@ -1,8 +1,8 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "golang",
-  "version": "1.1.0",
-  "description": "Build, review, refactor, debug, and test Go applications and libraries. Use for .go files, go.mod, Go tooling, gopls, HTTP services, CLI tools, SQL access, JSON marshaling and migration, concurrency, error handling, structured logging, generics, tests, benchmarks, or linting. Includes detailed guides for idiomatic Go, Chi, sqlc, goose, slog, and golangci-lint. Skip tasks with no Go component.",
+  "version": "1.5.0",
+  "description": "Build, review, debug and test Go applications, services, CLI tools and libraries. Use for Go modules and workspaces, gopls refactors, JSON v2, HTTP, SQL, concurrency, logging, tests, benchmarks, profiling and lint. Includes Go tools for inspection, migration previews and verification.",
   "author": {
     "name": "Marsolab"
   },

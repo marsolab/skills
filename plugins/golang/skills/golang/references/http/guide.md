@@ -62,8 +62,12 @@ func run(logger *slog.Logger) error {
 }
 
 func runServer(ctx context.Context, srv *http.Server) error {
+    return serveUntilCancelled(ctx, srv, srv.ListenAndServe)
+}
+
+func serveUntilCancelled(ctx context.Context, srv *http.Server, serve func() error) error {
     serveErr := make(chan error, 1)
-    go func() { serveErr <- srv.ListenAndServe() }()
+    go func() { serveErr <- serve() }()
 
     select {
     case err := <-serveErr:
@@ -312,3 +316,37 @@ See [Client.Do](https://pkg.go.dev/net/http#Client.Do).
 | Typed errors and status mapping | [Errors](../errors/guide.md) |
 | Handler tests with `httptest` | [Testing](../testing/guide.md) |
 | Per-request goroutines, errgroup | [Concurrency](../concurrency/guide.md) |
+
+## Routing, admission and streaming
+
+Use Go 1.22+ http.ServeMux for method patterns such as GET /users/{id}
+and r.PathValue("id"). Test GET/HEAD semantics, trailing slashes, conflicting
+patterns and escaped segments. Use chi.URLParam with Chi. Preserve the
+existing router and avoid leaking router-specific values into services.
+
+Order middleware deliberately. Establish trace and request IDs, recover
+panics at the HTTP boundary, authenticate, enforce tenant and rate budgets,
+authorize the resource, validate the payload and call the service. Return
+429 with a meaningful Retry-After for rate limits. Keep identity maps
+bounded. Verify that response wrappers preserve streaming and optional
+interfaces via Unwrap.
+
+Check media type and return 415 for unsupported formats. Map MaxBytesError
+to 413, malformed JSON to 400, and domain errors to documented statuses.
+For Problem Details use application/problem+json, a stable type, title,
+status and safe detail. Keep internal errors out of the body. Test exact
+headers, body framing, empty and null requests, and trailing input.
+
+For SSE send text/event-stream, terminate events with a blank line, flush
+with http.ResponseController and check errors. Bound subscriber queues
+and slow-client write time. Stop on cancellation. Test the first event
+before handler completion with a real client. For WebSockets verify origin
+and authentication, bound frames, coordinate readers and writers, track
+upgraded connections and explicitly close and join them on shutdown.
+
+Keep liveness focused on process health. Readiness can fail on required
+dependencies or draining. Separate startup probes for long initialization.
+Budget DNS, dial, TLS, response headers and body separately under a total
+deadline. Bound idle and per-host connections. For replay-safe requests
+use capped exponential backoff with jitter, honor Retry-After and stop
+when the deadline cannot accommodate another attempt.

@@ -12,7 +12,7 @@ Pick the assertion stack by what your project allows:
   framework for unrelated changes; choosing a new dependency or migrating
   tests should serve the requested work.
 
-References: [testing.md](testing.md) for the carved style guide,
+See [TestDeep examples](testdeep.md), [integration tests](integration.md) and
 [perf-and-parallel.md](perf-and-parallel.md) for parallel tests, benchmarks, and
 the race detector.
 
@@ -108,8 +108,7 @@ if got != want {
 }
 ```
 
-Never write `t.Error("test failed")`. See [testing.md](testing.md) for
-the full discussion.
+Never write `t.Error("test failed")`. Include observed and expected values.
 
 ## t.Fatal vs t.Error (and td.Require vs td.Cmp)
 
@@ -132,8 +131,8 @@ func TestDatabaseIntegration(t *testing.T) {
 }
 ```
 
-Build tags hide tests; the `t.Skip` line surfaces in normal `go test`
-output and tells you exactly what to set.
+Use go test -json or -v to see skips. A normal package summary can hide
+them. Preserve established build tags and exercise them explicitly in CI.
 
 ## Parallel, benchmarks, race detector
 
@@ -143,8 +142,8 @@ The headlines:
   variables before passing to a subtest closure.
 - Benchmarks live in `func BenchmarkXxx(b *testing.B)` and run with
   `go test -bench=. -benchmem`. Use `b.ResetTimer()` after setup.
-- Run CI with `go test -race ./...`. The race detector finds the
-  bugs you can't reproduce.
+- Run CI with `go test -race ./...`. The race detector checks only
+  the execution paths reached during the run.
 
 From the target Go project's root, run the portable opt-in helper for the same
 race-and-coverage gate:

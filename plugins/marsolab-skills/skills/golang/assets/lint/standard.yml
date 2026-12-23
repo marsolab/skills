@@ -1,0 +1,28 @@
+version: "2"
+
+run:
+  tests: true
+  timeout: 5m
+  modules-download-mode: readonly
+
+linters:
+  default: none
+  enable:
+    - govet
+    - staticcheck
+    - unused
+    - errcheck
+    - errorlint
+    - bodyclose
+    - sqlclosecheck
+    - rowserrcheck
+    - gosec
+    - contextcheck
+  settings:
+    errcheck:
+      check-blank: true
+      disable-default-exclusions: true
+    errorlint:
+      errorf: true
+      asserts: true
+      comparison: true

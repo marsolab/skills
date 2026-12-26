@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+set -euo pipefail
+here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+(
+    unset GOOS GOARCH GOEXPERIMENT GOROOT GOFLAGS
+    export GOWORK=off GOTOOLCHAIN=local CGO_ENABLED=0
+    cd "$here/tool"
+    "${GO_SKILL_GO:-go}" build -o "$tmp/go-skill" .
+)
+"$tmp/go-skill" "$@"

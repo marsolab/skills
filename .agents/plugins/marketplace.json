@@ -53,18 +53,6 @@
       "category": "Developer Tools"
     },
     {
-      "name": "principle-goal-driven-execution",
-      "source": {
-        "source": "local",
-        "path": "./plugins/principle-goal-driven-execution"
-      },
-      "policy": {
-        "installation": "AVAILABLE",
-        "authentication": "ON_INSTALL"
-      },
-      "category": "Developer Tools"
-    },
-    {
       "name": "principle-keep-it-simple",
       "source": {
         "source": "local",
@@ -81,6 +69,18 @@
       "source": {
         "source": "local",
         "path": "./plugins/principle-plan-before-act"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "principle-prove-its-done",
+      "source": {
+        "source": "local",
+        "path": "./plugins/principle-prove-its-done"
       },
       "policy": {
         "installation": "AVAILABLE",

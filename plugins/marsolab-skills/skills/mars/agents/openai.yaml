@@ -1,4 +1,4 @@
 interface:
   display_name: "Mars"
-  short_description: "Plan, implement, and verify scoped changes"
+  short_description: "Choose relevant skills, plan changes, and verify results"
   default_prompt: "Use $mars to take this task from an agreed plan to a verified result."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prove It's Done"
+  short_description: "Design guarantees and verify real outcomes"
+  default_prompt: "Use $principle-prove-its-done to identify what must hold and show how to verify it."

@@ -1,4 +1,0 @@
-interface:
-  display_name: "Goal-Driven Execution"
-  short_description: "Define success criteria and verify the actual outcome"
-  default_prompt: "Use $principle-goal-driven-execution to define checks and verify the result against the goal."

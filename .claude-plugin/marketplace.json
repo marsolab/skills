@@ -21,16 +21,16 @@
       "source": "./plugins/mars"
     },
     {
-      "name": "principle-goal-driven-execution",
-      "source": "./plugins/principle-goal-driven-execution"
-    },
-    {
       "name": "principle-keep-it-simple",
       "source": "./plugins/principle-keep-it-simple"
     },
     {
       "name": "principle-plan-before-act",
       "source": "./plugins/principle-plan-before-act"
+    },
+    {
+      "name": "principle-prove-its-done",
+      "source": "./plugins/principle-prove-its-done"
     },
     {
       "name": "principle-surgical-changes",

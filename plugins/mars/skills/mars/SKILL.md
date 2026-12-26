@@ -1,11 +1,11 @@
 ---
 name: mars
 description: >-
-  Coordinate planning, scoped implementation, and verification. Use when
-  the user invokes /mars or selects Mars to take a task from an unclear
-  goal to an approved plan and a verified result.
+  Coordinate planning, implementation, and verification. Use when the user
+  invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS
+  cleanup, prompt refinement, or expert consultation skills.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Mars
@@ -22,26 +22,52 @@ change, and show how the result meets the user's goal.
 - On resume, check current state against prior decisions. Reuse valid approvals
   and evidence. Repeat checks if the relevant inputs changed.
 
-## How to apply
+## Choose skills
 
-Load the named skills from the installed collection. If any are missing,
-identify them and explain how to install the complete Mars plugin or the
-missing standalone skills. Do not claim to have applied missing instructions.
+Start with the four principles below. Select additional skills by the
+requested outcome. Read only those needed for the current step. A mention
+of a technology in an example or draft does not activate its workflow.
+
+- `refine` — For a prompt rewrite, return the revised prompt and stop.
+  For ambiguous tasks, use its clarification questions only when inspection
+  leaves a decision for the user. Feed the answers into the same Mars plan.
+- `advisor` — Seek a second opinion on request or for a concrete unresolved
+  question after investigation. Follow the host's delegation, model, and
+  spending permissions. If unavailable, say so and continue independently.
+  Verify advice before acting on it.
+- `golang` — Use for Go code, modules, tooling, concurrency, tests, and
+  performance. Check the project's Go version and conventions first.
+- `sqlite` — Use for SQLite schemas, queries, locks, migrations, and recovery.
+  Establish database constraints before recommending changes.
+- `mactidy` — Use for macOS development disk or memory audits and cleanup.
+  Default to inspection. Check before installing tools on a read-only task.
+  Never infer cleanup permission from a performance issue or a full disk.
+
+Combine skills when the work spans domains. For a Go service using SQLite,
+inspect both connection handling and database behavior. Present one plan
+and one verification report. For unrelated tasks use the principles alone.
+
+If a required skill is missing, name it and suggest installing the Mars
+plugin or the individual skill. Continue independent work. Report any
+checks you could not perform.
+
+## How to apply
 
 1. **Understand.** Use `principle-plan-before-act` to inspect context and
    resolve uncertainties. Keep read-only requests read-only.
 1. **Choose.** Apply `principle-keep-it-simple` to compare viable options.
    Recommend the simplest one that meets the goal.
-1. **Agree.** Use `principle-goal-driven-execution` to pair outcomes with
+1. **Agree.** Use `principle-prove-its-done` to pair outcomes with
    checks. Include these in the plan. Mars owns the single approval request.
    Wait for approval before implementation. Stop at the plan for plan-only
    requests.
 1. **Implement.** Apply `principle-surgical-changes` within the approved scope.
+   Use the relevant guides for state, boundaries, types, and retries.
    If the approach, risk, or scope changes materially, explain the difference
    and agree on the revised plan before proceeding.
-1. **Verify.** Return to `principle-goal-driven-execution`. Correct failures
-   within scope and repeat affected checks. Review the final changes against
-   the approved plan.
+1. **Verify.** Return to `principle-prove-its-done` for direct checks and
+   measurement analysis. Correct failures within scope. Repeat affected
+   checks and review the changes against the plan.
 
 ## Common mistakes
 
@@ -55,4 +81,4 @@ limitations. Distinguish blocked work from completed work.
 
 ## Examples
 
-See [approval and resumption examples](references/examples.md).
+See [routing, approval and resumption examples](references/examples.md).

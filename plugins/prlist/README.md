@@ -5,8 +5,9 @@ plugin. Each individual plugin contains its skill, references and runtime
 helpers. The collection contains those same skills under one plugin name. Choose
 one installation mode per skill to avoid duplicate commands.
 
-The `mars` plugin includes its four `principle-*` skills. Install a principle
-separately only if you want to use it without the Mars workflow.
+The `mars` plugin includes the entry point, four principles, `golang`,
+`sqlite`, `advisor`, `mactidy`, and `refine`. Choose it for the ten-skill
+workflow. A standalone skill release contains only that skill.
 
 ## Claude Code and Codex
 
@@ -24,6 +25,7 @@ codex plugin marketplace add marsolab/skills --ref plugins
 | Install | Claude Code | Codex CLI |
 | --- | --- | --- |
 | All skills | `claude plugin install marsolab-skills@marsolab` | `codex plugin add marsolab-skills@marsolab` |
+| Mars | `claude plugin install mars@marsolab` | `codex plugin add mars@marsolab` |
 | Go only | `claude plugin install golang@marsolab` | `codex plugin add golang@marsolab` |
 
 Use any skill directory name in place of `golang`. Open a new session after

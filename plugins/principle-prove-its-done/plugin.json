@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "principle-prove-its-done",
+  "version": "0.3.0",
+  "description": "Define success criteria, design enforceable guarantees, and check outcomes. Use when modeling state, validating inputs, designing types, handling retries, reproducing bugs, interpreting measurements, or verifying a result.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Prove It's Done",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Design guarantees and verify real outcomes",
+        "defaultPrompt": [
+          "Use $principle-prove-its-done to identify what must hold and show how to verify it."
+        ]
+      }
+    }
+  }
+}

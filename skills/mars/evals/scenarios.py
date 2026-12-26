@@ -19,7 +19,7 @@ def principles():
 
 
 def cases():
-    for name in ["mars", *principles()]:
+    for name in ["mars", *principles(), "refine"]:
         path = SKILLS / name / "evals/evals.json"
         for case in json.loads(path.read_text()):
             yield name, case
@@ -44,9 +44,17 @@ def matches_routes(case, answer):
 
 def prompt(name, case):
     names = [name, *principles()] if name == "mars" else [name]
+    if name == "refine" and case["prompt"].startswith("/mars "):
+        names = ["mars", *principles(), "refine"]
     context = "\n\n".join(instructions(skill) for skill in names)
     routing = ""
-    if "guides" in case:
+    if name == "refine":
+        routing = (
+            "Assume installed skills are available. Respond to this turn only. "
+            "Simulate any form by writing its question and options, then stop. "
+            "Assume a form is available unless stated otherwise. "
+        )
+    elif "guides" in case:
         routing = (
             "Choose the relevant Prove It's Done guides. Start with 'Guides: ' followed by "
             "comma-separated filenames without directories or extensions. "
@@ -69,16 +77,30 @@ def prompt(name, case):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("case", nargs="?")
-    parser.add_argument("--review", type=Path, metavar="ANSWER")
+    action = parser.add_mutually_exclusive_group()
+    action.add_argument("--review", type=Path, metavar="ANSWER")
+    action.add_argument(
+        "--reply", action="store_true", help="print the scripted user reply"
+    )
     args = parser.parse_args()
+    if not args.case and (args.reply or args.review):
+        parser.error("specify a scenario")
     for name, case in cases():
         key = f"{name}/{case['id']}"
         if not args.case:
             print(key)
         elif args.case == key:
-            if args.review:
+            if args.reply:
+                if "reply" not in case:
+                    parser.error("this scenario has no scripted reply")
+                print(case["reply"])
+            elif args.review:
                 answer = args.review.read_text()
                 print(case["prompt"], answer, sep="\n\n")
+                if "mode" in case:
+                    print("Expected handling:", case["mode"])
+                    if "reply" in case:
+                        print("Scripted user reply:", case["reply"])
                 if "routes" in case or "guides" in case:
                     field = "guides" if "guides" in case else "routes"
                     print(

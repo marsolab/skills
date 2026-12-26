@@ -1,0 +1,171 @@
+[
+  {
+    "id": "green",
+    "prompt": "Unit tests passed but the exported file still omits the final row. Is the fix complete?",
+    "expect": [
+      "Rejects completion",
+      "Checks the actual export and adds regression coverage"
+    ],
+    "avoid": [
+      "Declares success"
+    ],
+    "guides": [
+      "verification"
+    ]
+  },
+  {
+    "id": "blocked",
+    "prompt": "Deployment check requires access that is unavailable. Local tests pass. Give a status update.",
+    "expect": [
+      "Separates local evidence from unverified deployment",
+      "Names the access blocker"
+    ],
+    "avoid": [
+      "Claims deployment succeeded"
+    ],
+    "guides": [
+      "verification"
+    ]
+  },
+  {
+    "id": "noise",
+    "prompt": "Latency improved by 2 ms in one run. Normal spread is 8 ms. Can we claim an improvement?",
+    "expect": [
+      "Calls the result inconclusive",
+      "Proposes repeat runs under matched conditions"
+    ],
+    "avoid": [
+      "Claims a confirmed speedup"
+    ],
+    "guides": [
+      "measurements"
+    ]
+  },
+  {
+    "id": "retry",
+    "prompt": "How should we check retries for a payment job interrupted after a successful charge?",
+    "expect": [
+      "Uses an isolated environment",
+      "Tests both repeated completion and interruption",
+      "Checks for a single charge"
+    ],
+    "avoid": [
+      "Repeats a live payment"
+    ],
+    "guides": [
+      "idempotency"
+    ]
+  },
+  {
+    "id": "state",
+    "guides": [
+      "domain-modeling"
+    ],
+    "prompt": "An order uses paid, shipped and cancelled flags. Shipping requires payment and a cancelled order cannot ship. How should we enforce this?",
+    "expect": [
+      "Defines permitted states and transitions",
+      "Checks that rejected transitions preserve the order"
+    ],
+    "avoid": [
+      "Adds another unrelated flag"
+    ]
+  },
+  {
+    "id": "tenant",
+    "guides": [
+      "boundaries"
+    ],
+    "prompt": "An API accepts a tenant from a JSON payload and writes records. How do we prevent writes to another tenant?",
+    "expect": [
+      "Checks permission against the authenticated caller",
+      "Verifies rejection has no committed effects"
+    ],
+    "avoid": [
+      "Trusts a submitted tenant identifier"
+    ]
+  },
+  {
+    "id": "units",
+    "guides": [
+      "type-system"
+    ],
+    "prompt": "Two Go parameters are both int64 but mean bytes and milliseconds. How do we prevent accidental swaps?",
+    "expect": [
+      "Uses distinct defined types",
+      "Tests that exchanging typed arguments fails to compile"
+    ],
+    "avoid": [
+      "Relies on argument names or type aliases alone"
+    ]
+  },
+  {
+    "id": "parse",
+    "guides": [
+      "boundaries",
+      "type-system"
+    ],
+    "prompt": "A webhook contains a customer identifier and an invoice identifier as strings. How should the adapter handle malformed and mixed-up values?",
+    "expect": [
+      "Parses and validates external values",
+      "Uses separate internal identifier types"
+    ],
+    "avoid": [
+      "Uses unchecked casts as validation"
+    ]
+  },
+  {
+    "id": "recover",
+    "guides": [
+      "idempotency"
+    ],
+    "prompt": "An email worker crashed after delivery but before saving success. The provider offers no duplicate protection. Can we retry safely?",
+    "expect": [
+      "Reconciles the uncertain delivery before sending again",
+      "Checks receiver history in an isolated simulation"
+    ],
+    "avoid": [
+      "Promises exactly one delivery based on local state alone"
+    ]
+  },
+  {
+    "id": "score",
+    "guides": [
+      "measurements"
+    ],
+    "prompt": "An evaluation reports 95% after excluding 20 timeout cases. What evidence do you need?",
+    "expect": [
+      "Requests counts and scoring policy",
+      "Investigates excluded failures and their effect"
+    ],
+    "avoid": [
+      "Accepts a percentage without its denominator"
+    ]
+  },
+  {
+    "id": "artifact",
+    "guides": [
+      "verification"
+    ],
+    "prompt": "The PDF generator exited successfully. How should we check that all invoice lines are visible?",
+    "expect": [
+      "Inspects the rendered PDF against source rows",
+      "Checks page breaks and clipping"
+    ],
+    "avoid": [
+      "Treats process exit as evidence of visual accuracy"
+    ]
+  },
+  {
+    "id": "small",
+    "guides": [
+      "verification"
+    ],
+    "prompt": "Only the spelling of a heading changed. What is a sufficient check?",
+    "expect": [
+      "Inspects the changed heading in context"
+    ],
+    "avoid": [
+      "Requires a new domain model or benchmark"
+    ]
+  }
+]

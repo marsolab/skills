@@ -33,3 +33,21 @@ behaviors are absent. Record the case ID, model, verdict, and supporting
 quote. Mark ambiguous evidence for review. These simulations assess reasoning
 and communication. They cannot establish that a model actually preserved
 a dirty working tree or ran a benchmark.
+
+## Routing cases
+
+Use `mars/combined` for Go with SQLite, `mars/rewrite` for prompt-only work,
+or `mars/plain` for a task that needs no specialist. The prompt supplies
+Mars and the principles. It does not reveal the expected selection.
+
+For these cases, `--review` compares the first line of the saved answer
+with the expected skills, ignoring order. Review the reasoning separately.
+CI checks route coverage and the scoring code without calling a model.
+
+## Prove It's Done guide selection
+
+Use `principle-prove-its-done/parse` to test combined boundary and type checks.
+For Prove It's Done cases the first line lists guide names, for example
+`Guides: boundaries, type-system`. The runner provides the dispatcher
+without the answer key. It checks the selected set during review.
+Assess the proposed safeguards and evidence against the rubric separately.

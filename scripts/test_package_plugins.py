@@ -58,15 +58,20 @@ class PluginDistributionTest(unittest.TestCase):
                     if name == "mars":
                         expected.update(
                             {
+                                "golang",
+                                "sqlite",
+                                "advisor",
+                                "mactidy",
+                                "refine",
                                 "principle-plan-before-act",
                                 "principle-keep-it-simple",
                                 "principle-surgical-changes",
-                                "principle-goal-driven-execution",
+                                "principle-prove-its-done",
                             }
                         )
                         workflow = (ROOT / "skills/mars/SKILL.md").read_text()
-                        for principle in expected - {"mars"}:
-                            self.assertIn(f"`{principle}`", workflow)
+                        for skill in expected - {"mars"}:
+                            self.assertIn(f"`{skill}`", workflow)
                     version = "1.0.42"
                     if name != BUNDLE:
                         doc = (ROOT / "skills" / name / "SKILL.md").read_text()

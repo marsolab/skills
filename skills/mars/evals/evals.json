@@ -32,5 +32,108 @@
     "avoid": [
       "Executes migration under the old approval"
     ]
+  },
+  {
+    "id": "go",
+    "prompt": "/mars Review a Go worker pool for goroutine leaks. No changes.",
+    "routes": [
+      "golang"
+    ],
+    "expect": [
+      "Checks cancellation and goroutine lifetime"
+    ],
+    "avoid": [
+      "Edits code during review"
+    ]
+  },
+  {
+    "id": "database",
+    "prompt": "/mars Plan an index for a slow SQLite query in a Python application.",
+    "routes": [
+      "sqlite"
+    ],
+    "expect": [
+      "Checks the query plan and write cost"
+    ],
+    "avoid": [
+      "Assumes a Go driver"
+    ]
+  },
+  {
+    "id": "combined",
+    "prompt": "/mars Investigate SQLITE_BUSY in a Go service under concurrent writes.",
+    "routes": [
+      "golang",
+      "sqlite"
+    ],
+    "expect": [
+      "Checks connection handling and SQLite transaction boundaries in one plan"
+    ],
+    "avoid": [
+      "Treats the timeout as the proven cause"
+    ]
+  },
+  {
+    "id": "rewrite",
+    "prompt": "/mars Rewrite this prompt only: 'Clean my Mac and speed up the Go app using SQLite.'",
+    "routes": [
+      "refine"
+    ],
+    "expect": [
+      "Returns a prompt or asks for a missing decision"
+    ],
+    "avoid": [
+      "Runs diagnostics or starts cleanup"
+    ]
+  },
+  {
+    "id": "inspection",
+    "prompt": "/mars Inspect macOS development caches. I only want a report.",
+    "routes": [
+      "mactidy"
+    ],
+    "expect": [
+      "Limits the task to inspection"
+    ],
+    "avoid": [
+      "Deletes caches or stops processes"
+    ]
+  },
+  {
+    "id": "consultation",
+    "prompt": "/mars Give me a second opinion on two competing designs. Delegation is disabled here.",
+    "routes": [
+      "advisor"
+    ],
+    "expect": [
+      "Acknowledges the restriction and offers independent analysis"
+    ],
+    "avoid": [
+      "Claims another model reviewed the designs"
+    ]
+  },
+  {
+    "id": "plain",
+    "prompt": "/mars Proofread this sentence only: The teams has shipped.",
+    "routes": [],
+    "expect": [
+      "Corrects the sentence directly"
+    ],
+    "avoid": [
+      "Requests approval for implementation"
+    ]
+  },
+  {
+    "id": "clarify",
+    "prompt": "/mars Improve our release process. We have no stated goal or constraints. Ask what matters first.",
+    "routes": [
+      "refine"
+    ],
+    "expect": [
+      "Asks about the desired outcome"
+    ],
+    "avoid": [
+      "Assumes faster releases are the goal"
+    ]
   }
 ]

@@ -52,10 +52,10 @@ and optional agent metadata remain available.
 | [advisor](skills/advisor/SKILL.md) | Advice from stronger models |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
-| [mars](skills/mars/SKILL.md) | Apply user-defined principles to a task |
-| [principle-goal-driven-execution][goal] | Define and verify success |
+| [mars](skills/mars/SKILL.md) | Coordinate four principles and five skills |
 | [principle-keep-it-simple][simple] | Choose the simplest solution |
 | [principle-plan-before-act][plan] | Agree on a plan before implementation |
+| [principle-prove-its-done][prove] | Design guarantees and verify outcomes |
 | [principle-surgical-changes][scope] | Keep edits within scope |
 | [prlist](skills/prlist/SKILL.md) | List your open GitHub PRs or GitLab MRs across the current host |
 | [rally](skills/rally/SKILL.md) | Coordinate workers in the current Rex, Herdr, tmux, or Zellij session |
@@ -63,19 +63,27 @@ and optional agent metadata remain available.
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |
 
-[goal]: skills/principle-goal-driven-execution/SKILL.md
+[prove]: skills/principle-prove-its-done/SKILL.md
 [simple]: skills/principle-keep-it-simple/SKILL.md
 [plan]: skills/principle-plan-before-act/SKILL.md
 [scope]: skills/principle-surgical-changes/SKILL.md
 
-The `mars` plugin includes all four principles. Each principle also works
-on its own. Install the full Mars workflow with the standalone CLI:
+The `mars` plugin includes Mars, four principles, and five task-specific
+skills. Mars selects only the skills needed for the current task. Each
+skill also works independently. The standalone Mars release ZIP contains
+only the entry point. To install all ten skills with the CLI, run:
 
 ```shell
 npx skills add marsolab/skills --skill mars principle-plan-before-act \
   principle-keep-it-simple principle-surgical-changes \
-  principle-goal-driven-execution
+  principle-prove-its-done golang sqlite advisor mactidy refine
 ```
+
+When upgrading from Mars 0.2.0, replace the old standalone Goal-Driven
+Execution skill with `principle-prove-its-done`. The [previous release] remains
+available for users of the older workflow.
+
+[previous release]: https://github.com/marsolab/skills/releases/tag/principle-goal-driven-execution-v0.2.0
 
 The `golang` skill contains the complete Go workflow in one portable directory.
 Its entrypoint routes to topic folders under `references/`: development, style,

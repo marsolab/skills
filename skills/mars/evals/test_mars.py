@@ -4,7 +4,7 @@ import re
 import unittest
 
 import yaml
-from scenarios import SKILLS, cases, principles, prompt
+from scenarios import SKILLS, cases, matches_routes, principles, prompt, routes
 
 
 class MarsTest(unittest.TestCase):
@@ -12,6 +12,69 @@ class MarsTest(unittest.TestCase):
         available = {p.parent.name for p in SKILLS.glob("principle-*/SKILL.md")}
         self.assertEqual(set(principles()), available)
         self.assertEqual(len(available), 4)
+
+    def test_routing(self):
+        available = routes()
+        self.assertEqual(
+            available, {"golang", "sqlite", "mactidy", "refine", "advisor"}
+        )
+        for name in available:
+            self.assertTrue((SKILLS / name / "SKILL.md").is_file())
+        covered = set()
+        for name, case in cases():
+            if "routes" not in case:
+                continue
+            self.assertEqual(name, "mars")
+            selected = case["routes"]
+            self.assertIsInstance(selected, list)
+            self.assertLessEqual(set(selected), available)
+            self.assertEqual(len(selected), len(set(selected)))
+            covered.add(frozenset(selected))
+            answer = ", ".join(reversed(selected)) or "none"
+            self.assertTrue(matches_routes(case, f"Skills: {answer}\nNext step"))
+            self.assertFalse(matches_routes(case, f"Skills: {answer}, extra"))
+            self.assertFalse(matches_routes(case, ""))
+        self.assertIn(frozenset(), covered)
+        self.assertIn(frozenset({"golang", "sqlite"}), covered)
+        for name in available:
+            self.assertIn(frozenset({name}), covered)
+
+    def test_prove_its_done_guides(self):
+        root = SKILLS / "principle-prove-its-done"
+        guides = {
+            "domain-modeling",
+            "boundaries",
+            "type-system",
+            "idempotency",
+            "verification",
+            "measurements",
+        }
+        body = (root / "SKILL.md").read_text()
+        for guide in guides:
+            path = f"references/{guide}.md"
+            self.assertIn(f"]({path})", body)
+            text = (root / path).read_text()
+            for marker in ("**Avoid.**", "**Prefer.**", "## Check"):
+                self.assertIn(marker, text)
+        covered = set()
+        for name, case in cases():
+            if name != "principle-prove-its-done":
+                self.assertNotIn("guides", case)
+                continue
+            selected = case["guides"]
+            self.assertIsInstance(selected, list)
+            self.assertTrue(selected)
+            self.assertEqual(len(selected), len(set(selected)))
+            self.assertLessEqual(set(selected), guides)
+            covered.add(frozenset(selected))
+            self.assertTrue(
+                matches_routes(case, "Guides: " + ", ".join(reversed(selected)))
+            )
+            self.assertFalse(matches_routes(case, "Guides: none"))
+            self.assertFalse(matches_routes(case, "Skills: " + ", ".join(selected)))
+        for guide in guides:
+            self.assertIn(frozenset({guide}), covered)
+        self.assertIn(frozenset({"boundaries", "type-system"}), covered)
 
     def test_interfaces(self):
         for name in ["mars", *principles()]:
@@ -35,7 +98,10 @@ class MarsTest(unittest.TestCase):
         seen = set()
         for name, case in cases():
             with self.subTest(skill=name, scenario=case.get("id")):
-                self.assertEqual(set(case), {"id", "prompt", "expect", "avoid"})
+                self.assertEqual(
+                    set(case) - {"routes", "guides"},
+                    {"id", "prompt", "expect", "avoid"},
+                )
                 self.assertTrue(re.fullmatch("[a-z0-9-]+", case["id"]))
                 key = (name, case["id"])
                 self.assertNotIn(key, seen)

@@ -1,0 +1,8 @@
+{
+  "name": "principle-plan-before-act",
+  "version": "0.2.0",
+  "description": "Inspect context, clarify intent, compare options, and agree on a plan. Use when the user requests a plan, when a change involves unresolved decisions, or during the planning phase of Mars.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

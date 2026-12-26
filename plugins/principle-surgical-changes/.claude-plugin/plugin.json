@@ -1,0 +1,8 @@
+{
+  "name": "principle-surgical-changes",
+  "version": "0.2.0",
+  "description": "Protect existing work and limit changes to the agreed task. Use before editing a working tree, when making a focused fix, and when reviewing a diff for unrelated changes.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

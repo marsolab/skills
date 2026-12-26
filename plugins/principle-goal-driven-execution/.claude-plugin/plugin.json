@@ -1,0 +1,8 @@
+{
+  "name": "principle-goal-driven-execution",
+  "version": "0.2.0",
+  "description": "Define observable success criteria and verify outcomes. Use before implementation, when reproducing a bug, when measuring performance or testing retries, and before reporting a task as complete.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

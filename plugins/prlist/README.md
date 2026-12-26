@@ -5,6 +5,9 @@ plugin. Each individual plugin contains its skill, references and runtime
 helpers. The collection contains those same skills under one plugin name. Choose
 one installation mode per skill to avoid duplicate commands.
 
+The `mars` plugin includes its four `principle-*` skills. Install a principle
+separately only if you want to use it without the Mars workflow.
+
 ## Claude Code and Codex
 
 The `plugins` branch of [marsolab/skills](https://github.com/marsolab/skills)

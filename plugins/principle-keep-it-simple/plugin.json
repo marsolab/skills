@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "principle-keep-it-simple",
+  "version": "0.2.0",
+  "description": "Choose the simplest approach that satisfies current requirements. Use when comparing designs, considering a dependency or abstraction, or reviewing a change for unnecessary complexity.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Keep It Simple",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Solve the problem with the least necessary complexity",
+        "defaultPrompt": [
+          "Use $principle-keep-it-simple to find the simplest solution that meets these requirements."
+        ]
+      }
+    }
+  }
+}

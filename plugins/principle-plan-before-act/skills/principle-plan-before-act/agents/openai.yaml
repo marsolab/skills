@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Before Act"
+  short_description: "Clarify the goal and agree on a plan before editing"
+  default_prompt: "Use $principle-plan-before-act to compare options and propose a plan for my approval."

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "principle-plan-before-act",
+  "version": "0.2.0",
+  "description": "Inspect context, clarify intent, compare options, and agree on a plan. Use when the user requests a plan, when a change involves unresolved decisions, or during the planning phase of Mars.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Plan Before Act",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Clarify the goal and agree on a plan before editing",
+        "defaultPrompt": [
+          "Use $principle-plan-before-act to compare options and propose a plan for my approval."
+        ]
+      }
+    }
+  }
+}

@@ -17,6 +17,26 @@
       "source": "./plugins/mactidy"
     },
     {
+      "name": "mars",
+      "source": "./plugins/mars"
+    },
+    {
+      "name": "principle-goal-driven-execution",
+      "source": "./plugins/principle-goal-driven-execution"
+    },
+    {
+      "name": "principle-keep-it-simple",
+      "source": "./plugins/principle-keep-it-simple"
+    },
+    {
+      "name": "principle-plan-before-act",
+      "source": "./plugins/principle-plan-before-act"
+    },
+    {
+      "name": "principle-surgical-changes",
+      "source": "./plugins/principle-surgical-changes"
+    },
+    {
       "name": "prlist",
       "source": "./plugins/prlist"
     },

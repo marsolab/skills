@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "mars",
+  "version": "0.2.0",
+  "description": "Coordinate planning, scoped implementation, and verification. Use when the user invokes /mars or selects Mars to take a task from an unclear goal to an approved plan and a verified result.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Mars",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Plan, implement, and verify scoped changes",
+        "defaultPrompt": [
+          "Use $mars to take this task from an agreed plan to a verified result."
+        ]
+      }
+    }
+  }
+}

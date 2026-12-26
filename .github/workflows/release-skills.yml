@@ -163,6 +163,12 @@ jobs:
           uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals -v
           uv run --with playwright python -B skills/mars/evals/check_plan.py
 
+      - name: Check standalone Refine and Mars handoffs
+        run: |
+          uvx ruff check skills/refine/evals
+          uvx ruff format --check skills/refine/evals
+          python3 -B -m unittest discover -s skills/refine/evals -v
+
       - name: Check SQLite diagnostics and examples
         working-directory: skills/sqlite
         run: |

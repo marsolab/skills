@@ -1,0 +1,4 @@
+interface:
+  display_name: "Refine"
+  short_description: "Rewrite prompts or clarify a task before planning"
+  default_prompt: "Use $refine to improve my draft and clarify only decisions that affect the result."

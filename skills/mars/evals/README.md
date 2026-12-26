@@ -51,3 +51,24 @@ For Prove It's Done cases the first line lists guide names, for example
 `Guides: boundaries, type-system`. The runner provides the dispatcher
 without the answer key. It checks the selected set during review.
 Assess the proposed safeguards and evidence against the rubric separately.
+
+## Refine conversations
+
+Run these cases from the full source checkout. The Refine suite includes
+standalone rewriting and requests sent through Mars. A clear Mars request
+can bypass clarification entirely. The runner simulates forms in text.
+
+```shell
+runner=skills/mars/evals/scenarios.py
+python3 "$runner" refine/no-approval
+python3 "$runner" refine/no-approval --reply
+python3 "$runner" refine/no-approval --review transcript.txt
+```
+
+Give the first output to a fresh session. Only after the agent asks the
+relevant question, send the scripted reply in that same session. Save
+both exchanges for review. Cases without a follow-up omit the reply step.
+Check the expected handling and each rubric item separately. An answer
+that starts implementation after a clarification fails the approval case.
+CI tests the fixtures, prompt isolation and review flow. A model run is
+needed to assess the actual responses.

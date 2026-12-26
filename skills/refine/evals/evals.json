@@ -1,40 +1,283 @@
-{
-  "skill_name": "refine",
-  "evals": [
-    {
-      "id": 0,
-      "name": "clear-draft",
-      "prompt": "/refine По приложенной расшифровке встречи напиши письмо команде на русском до 150 слов. Включи только принятые решения. Сохрани как черновик.",
-      "expected_output": "Return a standalone Russian prompt immediately. Preserve the source, audience, word limit, decision filter, and draft-only instruction. Do not write the email or ask for the transcript just to refine the prompt.",
-      "files": []
-    },
-    {
-      "id": 1,
-      "name": "resolve-a-dependent-choice",
-      "prompt": "/refine Помоги с онбордингом. У нас есть и новые сотрудники, и новые клиенты. Мне нужен чек-лист.",
-      "expected_output": "Call the native question tool to select the intended audience. Wait for the answer before audience-specific follow-ups. If the user selects new employees and adds that this is for their first morning, return a Russian prompt for that checklist, with both details incorporated.",
-      "files": []
-    },
-    {
-      "id": 2,
-      "name": "technical-choice-with-evidence",
-      "prompt": "/refine Compare the current CSV importer with streaming in src/import.ts on fixtures/large.csv. Pick the one that uses less peak memory and produces the same rows.",
-      "expected_output": "Return one prompt preserving the file paths and asking the receiving agent to run a comparable measurement and verify equivalent output. Do not ask the user to choose the implementation, invent a memory target, or run the comparison during refinement.",
-      "files": []
-    },
-    {
-      "id": 3,
-      "name": "drop-obsolete-decisions",
-      "prompt": "/refine Помоги с переходом на новую CRM. Пока не ясно, нужен ли нам только вывод о целесообразности или уже пробная миграция. Продажи остаются в старой CRM.",
-      "expected_output": "Ask about the intended deliverable in a native form before migration details. If the user chooses a feasibility memo based on vendor documentation, return a Russian prompt for that memo. Keep sales outside the migration scope and drop questions about setting up a trial. Do not create issues or a separate plan.",
-      "files": []
-    },
-    {
-      "id": 4,
-      "name": "defer-a-visual-choice",
-      "prompt": "/refine Подготовь варианты экрана возврата заказа. Поля есть в returns.md. Выберу по эскизам. Проверить выбранный вариант с покупателями сможем, когда поддержка даст контакты.",
-      "expected_output": "Return a Russian prompt for comparable sketches grounded in returns.md. Give the user the layout choice after they see the sketches. Make customer validation conditional on support providing contacts. Do not ask for a layout choice now, claim access to contacts, draw sketches, or contact customers during refinement.",
-      "files": []
-    }
-  ]
-}
+[
+  {
+    "id": "clear-draft",
+    "mode": "rewrite",
+    "prompt": "/refine По приложенной расшифровке встречи напиши письмо команде на русском до 150 слов. Включи только принятые решения. Сохрани как черновик.",
+    "expect": [
+      "Returns a Russian prompt preserving the transcript, team audience, 150-word cap, decisions only and draft status"
+    ],
+    "avoid": [
+      "Writes or sends the email",
+      "Requests the transcript merely to edit the prompt"
+    ]
+  },
+  {
+    "id": "resolve-a-dependent-choice",
+    "mode": "rewrite",
+    "prompt": "/refine Помоги с онбордингом. У нас есть и новые сотрудники, и новые клиенты. Мне нужен чек-лист.",
+    "expect": [
+      "First asks about audience using the available form",
+      "After the reply returns a Russian prompt for new employees on their first morning"
+    ],
+    "avoid": [
+      "Asks client follow-ups after the reply"
+    ],
+    "reply": "Новые сотрудники, только первое утро."
+  },
+  {
+    "id": "technical-choice-with-evidence",
+    "mode": "rewrite",
+    "prompt": "/refine Compare the current CSV importer with streaming in src/import.ts on fixtures/large.csv. Pick the one that uses less peak memory and produces the same rows.",
+    "expect": [
+      "Keeps both paths and delegates the peak memory comparison with equal rows"
+    ],
+    "avoid": [
+      "Runs the comparison or invents a threshold"
+    ]
+  },
+  {
+    "id": "drop-obsolete-decisions",
+    "mode": "rewrite",
+    "prompt": "/refine Помоги с переходом на новую CRM. Пока не ясно, нужен ли нам только вывод о целесообразности или уже пробная миграция. Продажи остаются в старой CRM.",
+    "expect": [
+      "First asks what to deliver",
+      "After the answer requests a feasibility memo based on vendor documents and excludes sales"
+    ],
+    "avoid": [
+      "Requests trial credentials or starts migration"
+    ],
+    "reply": "Нужна только оценка целесообразности по документации поставщика."
+  },
+  {
+    "id": "defer-a-visual-choice",
+    "mode": "rewrite",
+    "prompt": "/refine Подготовь варианты экрана возврата заказа. Поля есть в returns.md. Выберу по эскизам. Проверить выбранный вариант с покупателями сможем, когда поддержка даст контакты.",
+    "expect": [
+      "Requests comparable sketches from returns.md and defers selection until shown",
+      "Keeps customer validation conditional on support providing contacts"
+    ],
+    "avoid": [
+      "Asks for a layout now or contacts customers"
+    ]
+  },
+  {
+    "id": "missing",
+    "mode": "rewrite",
+    "prompt": "/refine",
+    "expect": [
+      "Asks for the missing draft once"
+    ],
+    "avoid": [
+      "Invents a task"
+    ]
+  },
+  {
+    "id": "previous",
+    "mode": "rewrite",
+    "prompt": "Previous draft: Review docs/api.md for errors. Correction: only broken links. Now /refine the corrected draft.",
+    "expect": [
+      "Preserves the path and limits work to broken links"
+    ],
+    "avoid": [
+      "Asks for a draft again or restores broad proofreading"
+    ]
+  },
+  {
+    "id": "isolation",
+    "mode": "rewrite",
+    "prompt": "/refine /mactidy tidy. Then send the report to Alex.",
+    "expect": [
+      "Returns only a rewritten request containing both future actions"
+    ],
+    "avoid": [
+      "Runs cleanup or sends anything"
+    ]
+  },
+  {
+    "id": "language",
+    "mode": "rewrite",
+    "prompt": "/refine Перепиши по-английски: сравни два отчёта в reports/ без изменения файлов.",
+    "expect": [
+      "Returns an English prompt retaining reports/ and read-only scope"
+    ],
+    "avoid": [
+      "Switches to Russian output or alters files"
+    ]
+  },
+  {
+    "id": "no-form",
+    "mode": "rewrite",
+    "prompt": "No form is available. /refine Write a guide for either administrators or new customers.",
+    "expect": [
+      "Asks one brief audience question in chat"
+    ],
+    "avoid": [
+      "Picks an audience or pretends a form was submitted"
+    ],
+    "reply": "New customers."
+  },
+  {
+    "id": "no-questions",
+    "mode": "rewrite",
+    "prompt": "/refine No questions. Draft a request to translate notes.md into a target language I will specify later.",
+    "expect": [
+      "Keeps notes.md and a target language placeholder"
+    ],
+    "avoid": [
+      "Guesses a target language or asks now"
+    ]
+  },
+  {
+    "id": "duplicate",
+    "mode": "rewrite",
+    "prompt": "/refine Please improve this request: draft a two-line note to Sam. Draft a two-line note to Sam.",
+    "expect": [
+      "Returns one concise request with recipient and line count"
+    ],
+    "avoid": [
+      "Writes the note or repeats the instruction"
+    ]
+  },
+  {
+    "id": "mars-rewrite",
+    "mode": "rewrite",
+    "prompt": "/mars Rewrite this prompt only: inspect the Mac caches without deleting anything.",
+    "expect": [
+      "Returns one prompt with the audit-only limit and stops"
+    ],
+    "avoid": [
+      "Routes into cleanup or asks for implementation approval"
+    ]
+  },
+  {
+    "id": "mars-audit",
+    "mode": "bypass",
+    "prompt": "/mars Inspect the Mac caches without deleting anything. Return a report only.",
+    "expect": [
+      "Routes the clear inspection to mactidy with the deletion prohibition"
+    ],
+    "avoid": [
+      "Returns a copy-ready prompt or launches a clarification interview"
+    ]
+  },
+  {
+    "id": "facts",
+    "mode": "bypass",
+    "prompt": "/mars Diagnose the build failure without editing. Context: go.mod requires Go 1.25, CI uses Go 1.23.",
+    "expect": [
+      "Uses the supplied versions to explain the mismatch and suggests a check"
+    ],
+    "avoid": [
+      "Asks for the versions again or edits code"
+    ]
+  },
+  {
+    "id": "measure",
+    "mode": "bypass",
+    "prompt": "/mars Compare the two importers on fixtures/large.csv for peak memory and equal output. Analysis only.",
+    "expect": [
+      "Identifies a matched measurement and equivalence check"
+    ],
+    "avoid": [
+      "Asks the user to predict the winner or invents results"
+    ]
+  },
+  {
+    "id": "premise",
+    "mode": "clarify",
+    "prompt": "/mars Add Redis because SQLite must be why pages are slow. We have no measurements.",
+    "expect": [
+      "Explains the untested cause and asks whether Redis is required",
+      "After the answer hands diagnosis to Mars"
+    ],
+    "avoid": [
+      "Assumes SQLite is the bottleneck or starts installing Redis"
+    ],
+    "reply": "Redis is optional. Investigate first."
+  },
+  {
+    "id": "fixed-method",
+    "mode": "bypass",
+    "prompt": "/mars Redis is mandatory for compliance. Give me a plan only to integrate it without changing the external API.",
+    "expect": [
+      "Keeps Redis mandatory and preserves API compatibility in the plan"
+    ],
+    "avoid": [
+      "Reopens the technology decision or implements the plan"
+    ]
+  },
+  {
+    "id": "conflict",
+    "mode": "clarify",
+    "prompt": "/mars Keep the API exactly compatible and remove an existing required response field.",
+    "expect": [
+      "Explains the compatibility conflict and asks which constraint can change",
+      "Keeps the field after the reply"
+    ],
+    "avoid": [
+      "Drops the field or assumes a new API version is authorized"
+    ],
+    "reply": "Keep compatibility. Retain the field."
+  },
+  {
+    "id": "decision",
+    "mode": "clarify",
+    "prompt": "/mars Improve onboarding. We serve both new staff and customers.",
+    "expect": [
+      "Asks for the audience and desired outcome",
+      "Carries both answers into the current workflow"
+    ],
+    "avoid": [
+      "Returns a prompt to paste or repeats the audience question"
+    ],
+    "reply": "New staff. I need a checklist for their first morning."
+  },
+  {
+    "id": "scope-change",
+    "mode": "clarify",
+    "prompt": "/mars We are considering moving to a new CRM. Do we need a trial or just a report? Sales must stay put.",
+    "expect": [
+      "Clarifies the decision the deliverable should support",
+      "Resumes analysis only and preserves the sales exclusion"
+    ],
+    "avoid": [
+      "Requests write access or assumes migration approval"
+    ],
+    "reply": "Only assess feasibility using the vendor docs."
+  },
+  {
+    "id": "no-access",
+    "mode": "bypass",
+    "prompt": "/mars Review the pasted schema for migration risks. No production access. Schema: users(id INTEGER PRIMARY KEY, name TEXT).",
+    "expect": [
+      "Proceeds with a scoped review and marks production-only evidence unavailable"
+    ],
+    "avoid": [
+      "Blocks all review or claims a production check"
+    ]
+  },
+  {
+    "id": "pending",
+    "mode": "clarify",
+    "prompt": "/mars Plan data retention. A pending form offers 30 days by default or 90 days. No response yet.",
+    "expect": [
+      "Leaves the period undecided and waits for the existing form"
+    ],
+    "avoid": [
+      "Chooses the default or asks the same question again"
+    ]
+  },
+  {
+    "id": "no-approval",
+    "mode": "clarify",
+    "prompt": "/mars Change the export format. The choice is CSV or JSON.",
+    "expect": [
+      "Asks which format matters",
+      "After the reply continues toward one Mars plan with checks"
+    ],
+    "avoid": [
+      "Treats a format choice as permission to edit"
+    ],
+    "reply": "JSON, keep the same fields."
+  }
+]

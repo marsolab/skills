@@ -103,7 +103,9 @@ class PluginDistributionTest(unittest.TestCase):
                             self.assertEqual(
                                 (metadata["name"], metadata["version"]), (name, version)
                             )
-                            if name == "mars" or name.startswith("principle-"):
+                            if name in {"mars", "refine"} or name.startswith(
+                                "principle-"
+                            ):
                                 self.assertEqual(
                                     metadata["description"],
                                     yaml.safe_load(doc.split("---", 2)[1])[

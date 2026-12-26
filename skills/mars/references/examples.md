@@ -44,3 +44,12 @@ ask advisor about that decision. Test the recommendation against the facts.
 **Prefer.** Use Prove It's Done to define one record per source ID.
 Check the import boundary, enforce uniqueness in storage, and interrupt
 a test import. Resume and compare stored records with a single successful import.
+
+## A change of scope during clarification
+
+**Avoid.** Ask about migration credentials after the user chose a
+feasibility report, or treat that answer as approval to migrate.
+
+**Prefer.** Use Refine in Clarify mode to retain the report scope and
+exclusions. Continue the analysis in Mars. If the user instead asks for
+a prompt to request that report, use Rewrite and stop after the prompt.

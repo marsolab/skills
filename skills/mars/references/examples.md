@@ -14,3 +14,33 @@ Compare options and include the benchmark in one approval request.
 **Prefer.** Check the current diff and prior approval. Resume the missing
 checks. If a schema migration becomes necessary, explain the added risk
 and ask about the revised plan before changing the schema.
+
+## A Go service with a busy database
+
+**Avoid.** Assume that a lock error requires a longer timeout.
+
+**Prefer.** Use Go guidance to inspect connection pooling and transaction
+lifetimes. Use SQLite guidance to check journal mode and writer contention.
+Propose one change and verify it under the original concurrent workload.
+
+## A draft that mentions cleanup
+
+**Avoid.** Inspect a Mac or delete caches when asked to rewrite a prompt.
+
+**Prefer.** Use refine to preserve the draft's constraints. Return the
+revised text. A later request to inspect the Mac activates mactidy.
+
+## An unresolved design question
+
+**Avoid.** Delegate the whole implementation or silently change models.
+
+**Prefer.** Identify the evidence and remaining uncertainty. When permitted,
+ask advisor about that decision. Test the recommendation against the facts.
+
+## A retried import
+
+**Avoid.** Treat a green build as proof that retries are safe.
+
+**Prefer.** Use Prove It's Done to define one record per source ID.
+Check the import boundary, enforce uniqueness in storage, and interrupt
+a test import. Resume and compare stored records with a single successful import.

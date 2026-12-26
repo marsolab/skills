@@ -3,7 +3,7 @@
 # requires-python = ">=3.11"
 # dependencies = ["mcp==2.3.0"]
 # ///
-"""Check a single-skill and a collection ZIP through the command connector."""
+"""Check standalone, Mars and collection ZIPs through the command connector."""
 
 import argparse
 import asyncio
@@ -58,6 +58,11 @@ async def verify(archive: Path, expected: set[str]) -> None:
 async def main(output: Path) -> None:
     skills = Path(__file__).resolve().parents[1] / "skills"
     await verify(output / "golang-plugin.zip", {"golang"})
+    await verify(
+        output / "mars-plugin.zip",
+        {"mars", "advisor", "refine", "golang", "sqlite", "mactidy"}
+        | {p.parent.name for p in skills.glob("principle-*/SKILL.md")},
+    )
     await verify(
         output / "marsolab-skills-plugin.zip",
         {p.parent.name for p in skills.glob("*/SKILL.md")},

@@ -191,6 +191,8 @@ def skill_package(directory: Path):
     metadata, interface = skill_metadata(directory)
     files = skill_files(directory)
     if directory.name == "mars":
+        for name in ("golang", "sqlite", "advisor", "mactidy", "refine"):
+            files.update(skill_files(directory.parent / name))
         for principle in sorted(directory.parent.glob("principle-*/SKILL.md")):
             files.update(skill_files(principle.parent))
     return packages(

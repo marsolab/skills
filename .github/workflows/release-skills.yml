@@ -71,6 +71,9 @@ jobs:
       - name: Run Markdown examples with the race detector
         run: python3 -B skills/golang/evals/examples.py
 
+      - name: Verify the Prove It's Done type example
+        run: python3 -B skills/principle-prove-its-done/evals/check_types.py
+
   go-tools:
     name: Go tools and integration
     needs: go-scope
@@ -153,10 +156,10 @@ jobs:
       - name: Validate portable skills
         run: uv run scripts/validate-skills.py
 
-      - name: Check Mars interfaces, scenarios and offline plan
+      - name: Check Mars routing, interfaces, scenarios and offline plan
         run: |
-          uvx ruff check skills/mars/evals
-          uvx ruff format --check skills/mars/evals
+          uvx ruff check skills/mars/evals skills/principle-prove-its-done/evals
+          uvx ruff format --check skills/mars/evals skills/principle-prove-its-done/evals
           uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals -v
           uv run --with playwright python -B skills/mars/evals/check_plan.py
 
@@ -215,7 +218,7 @@ jobs:
       - uses: astral-sh/setup-uv@v9.0.0
       - name: Build collection and individual plugins
         run: uv run scripts/package_plugins.py --bundle-version "1.0.$(git rev-list --first-parent --count HEAD)"
-      - name: Exercise the packaged command connector
+      - name: Verify standalone, Mars and collection skills through MCP
         run: uv run --script scripts/check-plugin-connector.py dist/plugins
       - uses: actions/upload-artifact@v7
         with:

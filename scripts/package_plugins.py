@@ -190,6 +190,9 @@ def codex_catalog(name: str, display: str, names: list[str]) -> bytes:
 def skill_package(directory: Path):
     metadata, interface = skill_metadata(directory)
     files = skill_files(directory)
+    if directory.name == "mars":
+        for principle in sorted(directory.parent.glob("principle-*/SKILL.md")):
+            files.update(skill_files(principle.parent))
     return packages(
         directory.name,
         metadata["metadata"]["version"],

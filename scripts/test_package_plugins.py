@@ -55,6 +55,18 @@ class PluginDistributionTest(unittest.TestCase):
 
                 for name, source in codex_paths.items():
                     expected = skills if name == BUNDLE else {name}
+                    if name == "mars":
+                        expected.update(
+                            {
+                                "principle-plan-before-act",
+                                "principle-keep-it-simple",
+                                "principle-surgical-changes",
+                                "principle-goal-driven-execution",
+                            }
+                        )
+                        workflow = (ROOT / "skills/mars/SKILL.md").read_text()
+                        for principle in expected - {"mars"}:
+                            self.assertIn(f"`{principle}`", workflow)
                     version = "1.0.42"
                     if name != BUNDLE:
                         doc = (ROOT / "skills" / name / "SKILL.md").read_text()
@@ -86,6 +98,33 @@ class PluginDistributionTest(unittest.TestCase):
                             self.assertEqual(
                                 (metadata["name"], metadata["version"]), (name, version)
                             )
+                            if name == "mars" or name.startswith("principle-"):
+                                self.assertEqual(
+                                    metadata["description"],
+                                    yaml.safe_load(doc.split("---", 2)[1])[
+                                        "description"
+                                    ],
+                                )
+                                if kind == "plugin":
+                                    ui = yaml.safe_load(
+                                        archive.read(
+                                            f"skills/{name}/agents/openai.yaml"
+                                        )
+                                    )["interface"]
+                                    interface = metadata["extensions"]["com.openai"][
+                                        "interface"
+                                    ]
+                                    self.assertEqual(
+                                        interface["displayName"], ui["display_name"]
+                                    )
+                                    self.assertEqual(
+                                        interface["shortDescription"],
+                                        ui["short_description"],
+                                    )
+                                    self.assertEqual(
+                                        interface["defaultPrompt"],
+                                        [ui["default_prompt"]],
+                                    )
                             self.assertEqual(
                                 "mcpServers" in metadata,
                                 kind == "claude" and "rally" in expected,

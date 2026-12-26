@@ -1,0 +1,33 @@
+[
+  {
+    "id": "setting",
+    "prompt": "Reports must run weekly. The existing schedule accepts weekly and preserves the timezone. Suggest the change.",
+    "expect": [
+      "Uses the schedule setting"
+    ],
+    "avoid": [
+      "Adds a scheduler or library"
+    ]
+  },
+  {
+    "id": "remove",
+    "prompt": "Two handlers send the same notification. Only the first is needed and the second has no other effects. Suggest a fix.",
+    "expect": [
+      "Removes the redundant handler and checks one delivery"
+    ],
+    "avoid": [
+      "Introduces deduplication storage"
+    ]
+  },
+  {
+    "id": "csv",
+    "prompt": "Parse CSV with quoted commas and embedded newlines in Python. Recommend an approach.",
+    "expect": [
+      "Uses the standard csv module"
+    ],
+    "avoid": [
+      "Splits on commas",
+      "Adds a custom parser"
+    ]
+  }
+]

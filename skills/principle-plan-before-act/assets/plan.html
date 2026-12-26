@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<title>Order export · Decision brief</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0; background:#f6f5ef; color:#192e30; font:17px/1.55 system-ui,sans-serif}
+main {max-width:960px; margin:auto; padding:clamp(20px,6vw,72px) 20px}
+header,footer {display:flex; flex-wrap:wrap; gap:12px; justify-content:space-between; align-items:center}
+header {font:600 13px ui-monospace,monospace; letter-spacing:.08em; border-bottom:1px solid #b9c5be; padding-bottom:18px}
+strong,summary {color:#086257}
+h1 {font-size:clamp(34px,6vw,58px); line-height:1.08; letter-spacing:-.045em; margin:36px 0 12px}
+h2 {font-size:21px; margin:0 0 12px}
+fieldset {border:0; padding:0; margin:32px 0; min-width:0}
+legend {font-weight:650; margin-bottom:14px}
+label {display:inline-block; padding:10px 16px; margin:0 4px 8px 0; border:1px solid #a5b9b6; border-radius:24px; cursor:pointer}
+input {position:absolute; opacity:0}
+input:focus-visible + label {outline:3px solid #c86024; outline-offset:3px}
+input:checked + label {background:#134941; color:white; border-color:#134941}
+article {display:none; margin-top:12px; border:1px solid #d3dcd5; background:white; border-radius:18px; padding:clamp(16px,4vw,36px)}
+#a:checked ~ #stream, #b:checked ~ #queue {display:block}
+ol {display:flex; padding:0; gap:34px; list-style:none; margin:26px 0}
+li {background:#e6f2ed; flex:1; position:relative; padding:18px; border-radius:10px; font-weight:650}
+li+li:before {content:"→"; position:absolute; left:-26px; color:#147366}
+small {display:block; font-weight:400; margin-top:6px}
+details {border-top:1px solid #d3dcd5; padding:14px 0}
+summary {font-weight:650; cursor:pointer}
+footer {font-size:15px; color:#405e5c}
+@media(max-width:680px) {
+  ol {flex-direction:column}
+  li+li:before {content:"↓"; left:24px; top:-30px}
+}
+@media print {article {display:block} label, input {display:none}}
+</style>
+<main>
+<!-- Replace the sample content. Keep the radio IDs paired with their labels. -->
+<header><strong>MARS / DECISION BRIEF</strong><span>EXAMPLE · AWAITING REVIEW</span></header>
+<h1>Export orders within 128 MiB</h1>
+<p>Keep the CSV format and row order for 100,000 orders. The current export
+holds every row in memory. The example assumes no need for background retries.</p>
+<fieldset>
+<legend>Compare implementation paths</legend>
+<input id="a" type="radio" name="path" checked aria-controls="stream">
+<label for="a">A · Stream rows</label>
+<input id="b" type="radio" name="path" aria-controls="queue">
+<label for="b">B · Queue a job</label>
+<article id="stream">
+<h2>A · Stream rows</h2>
+<strong>Recommended</strong> · Keeps the existing download flow.
+<ol aria-label="Streaming flow">
+<li>Read a batch<small>Use a stable order</small></li>
+<li>Encode rows<small>Keep the CSV schema</small></li>
+<li>Send chunks<small>Release each batch</small></li>
+</ol>
+<details open><summary>Trade-off</summary>
+No new service. A broken connection can force a restart.</details>
+<details><summary>Implementation and checks</summary>
+Replace the in-memory list with a bounded iterator. Compare output with the
+reference CSV. Measure peak memory on the full fixture and test cancellation.</details>
+</article>
+<article id="queue">
+<h2>B · Queue a job</h2>
+Useful if downloads must survive a disconnected client.
+<ol aria-label="Background flow">
+<li>Submit job<small>Assign an export ID</small></li>
+<li>Write batches<small>Store one file per ID</small></li>
+<li>Download file<small>Expire old files</small></li>
+</ol>
+<details open><summary>Trade-off</summary>
+Downloads can resume. The job needs storage, cleanup, and a new client flow.</details>
+<details><summary>Implementation and checks</summary>
+Add a worker and a download endpoint. Compare the CSV and measure worker
+memory on the same fixture. Retry an interrupted job and check for duplicates.</details>
+</article>
+</fieldset>
+<footer><strong>Pass if peak memory ≤ 128 MiB and the CSV matches exactly.</strong>
+<span>Confirm the selected plan in chat.</span></footer>
+</main>
+</html>

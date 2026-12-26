@@ -52,11 +52,30 @@ and optional agent metadata remain available.
 | [advisor](skills/advisor/SKILL.md) | Advice from stronger models |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
+| [mars](skills/mars/SKILL.md) | Apply user-defined principles to a task |
+| [principle-goal-driven-execution][goal] | Define and verify success |
+| [principle-keep-it-simple][simple] | Choose the simplest solution |
+| [principle-plan-before-act][plan] | Agree on a plan before implementation |
+| [principle-surgical-changes][scope] | Keep edits within scope |
 | [prlist](skills/prlist/SKILL.md) | List your open GitHub PRs or GitLab MRs across the current host |
 | [rally](skills/rally/SKILL.md) | Coordinate workers in the current Rex, Herdr, tmux, or Zellij session |
 | [refine](skills/refine/SKILL.md) | Rewrite prompts and clarify missing decisions through native agent forms |
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |
+
+[goal]: skills/principle-goal-driven-execution/SKILL.md
+[simple]: skills/principle-keep-it-simple/SKILL.md
+[plan]: skills/principle-plan-before-act/SKILL.md
+[scope]: skills/principle-surgical-changes/SKILL.md
+
+The `mars` plugin includes all four principles. Each principle also works
+on its own. Install the full Mars workflow with the standalone CLI:
+
+```shell
+npx skills add marsolab/skills --skill mars principle-plan-before-act \
+  principle-keep-it-simple principle-surgical-changes \
+  principle-goal-driven-execution
+```
 
 The `golang` skill contains the complete Go workflow in one portable directory.
 Its entrypoint routes to topic folders under `references/`: development, style,

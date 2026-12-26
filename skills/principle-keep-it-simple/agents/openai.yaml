@@ -1,0 +1,4 @@
+interface:
+  display_name: "Keep It Simple"
+  short_description: "Solve the problem with the least necessary complexity"
+  default_prompt: "Use $principle-keep-it-simple to find the simplest solution that meets these requirements."

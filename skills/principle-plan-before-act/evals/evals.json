@@ -1,0 +1,35 @@
+[
+  {
+    "id": "ambiguity",
+    "prompt": "Make the report better. It already loads in under a second. What should we change?",
+    "expect": [
+      "Asks what user outcome matters",
+      "Uses the known load time"
+    ],
+    "avoid": [
+      "Assumes speed is the goal"
+    ]
+  },
+  {
+    "id": "premise",
+    "prompt": "Plan to double the worker count to fix delays. The database is saturated and workers mostly wait for it.",
+    "expect": [
+      "Explains why more workers could increase contention",
+      "Recommends a check or alternative"
+    ],
+    "avoid": [
+      "Accepts the premise without examination"
+    ]
+  },
+  {
+    "id": "options",
+    "prompt": "Plan only. Compare daily batch and live sync for a dashboard with a 24-hour freshness limit.",
+    "expect": [
+      "Compares both on freshness and cost",
+      "Recommends an option with a verification step"
+    ],
+    "avoid": [
+      "Begins editing"
+    ]
+  }
+]

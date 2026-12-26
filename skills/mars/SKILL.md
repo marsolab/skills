@@ -5,7 +5,7 @@ description: >-
   invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS
   cleanup, prompt refinement, or expert consultation skills.
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 ---
 
 # Mars
@@ -33,10 +33,13 @@ of a technology in an example or draft does not activate its workflow.
   Otherwise select Clarify only if context leaves a material user decision.
   Carry its task brief forward internally. Resume the original task without
   asking the user to paste a prompt. Skip Refine when the goal is clear.
-- `advisor` — Seek a second opinion on request or for a concrete unresolved
-  question after investigation. Follow the host's delegation, model, and
-  spending permissions. If unavailable, say so and continue independently.
-  Verify advice before acting on it.
+- `advisor` — Use consult for an expert question, challenge for a premise,
+  review for an artifact, debug for a blocker, or decide for alternatives.
+  Choose stronger, independent, or diverse separately. Consult on request
+  or when another perspective could change a consequential decision.
+  Respect delegation, isolation, model approval, and cost limits. If
+  unavailable, label any self-check and leave required external review open.
+  Mars retains plan approval, implementation, and verification.
 - `golang` — Use for Go code, modules, tooling, concurrency, tests, and
   performance. Check the project's Go version and conventions first.
 - `sqlite` — Use for SQLite schemas, queries, locks, migrations, and recovery.
@@ -71,6 +74,11 @@ checks you could not perform.
 1. **Verify.** Return to `principle-prove-its-done` for direct checks and
    measurement analysis. Correct failures within scope. Repeat affected
    checks and review the changes against the plan.
+
+When using Advisor, give it the relevant Refine decisions and observed
+facts. Keep hypotheses separate. Compare recommendations with the simplest
+viable option and the agreed scope. Verify claims with Prove It's Done.
+For advice-only requests, return the assessment and stop.
 
 ## Common mistakes
 

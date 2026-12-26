@@ -163,6 +163,12 @@ jobs:
           uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals -v
           uv run --with playwright python -B skills/mars/evals/check_plan.py
 
+      - name: Check Advisor routing, contracts and simulated host limits
+        run: |
+          uvx ruff check skills/advisor/evals
+          uvx ruff format --check skills/advisor/evals
+          python3 -B -m unittest discover -s skills/advisor/evals -v
+
       - name: Check standalone Refine and Mars handoffs
         run: |
           uvx ruff check skills/refine/evals

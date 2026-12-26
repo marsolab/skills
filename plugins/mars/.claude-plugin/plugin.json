@@ -1,6 +1,6 @@
 {
   "name": "mars",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Coordinate planning, implementation, and verification. Use when the user invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS cleanup, prompt refinement, or expert consultation skills.",
   "author": {
     "name": "Marsolab"

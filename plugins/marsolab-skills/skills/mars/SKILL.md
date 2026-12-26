@@ -5,7 +5,7 @@ description: >-
   invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS
   cleanup, prompt refinement, or expert consultation skills.
 metadata:
-  version: "0.3.0"
+  version: "0.3.1"
 ---
 
 # Mars
@@ -28,9 +28,11 @@ Start with the four principles below. Select additional skills by the
 requested outcome. Read only those needed for the current step. A mention
 of a technology in an example or draft does not activate its workflow.
 
-- `refine` — For a prompt rewrite, return the revised prompt and stop.
-  For ambiguous tasks, use its clarification questions only when inspection
-  leaves a decision for the user. Feed the answers into the same Mars plan.
+- `refine` — Select Rewrite when the requested output is a prompt.
+  Return the edited text and stop before planning or executing the draft.
+  Otherwise select Clarify only if context leaves a material user decision.
+  Carry its task brief forward internally. Resume the original task without
+  asking the user to paste a prompt. Skip Refine when the goal is clear.
 - `advisor` — Seek a second opinion on request or for a concrete unresolved
   question after investigation. Follow the host's delegation, model, and
   spending permissions. If unavailable, say so and continue independently.
@@ -54,7 +56,8 @@ checks you could not perform.
 ## How to apply
 
 1. **Understand.** Use `principle-plan-before-act` to inspect context and
-   resolve uncertainties. Keep read-only requests read-only.
+   resolve uncertainties. Reuse answers from Refine. A clarification
+   does not approve implementation. Keep read-only requests read-only.
 1. **Choose.** Apply `principle-keep-it-simple` to compare viable options.
    Recommend the simplest one that meets the goal.
 1. **Agree.** Use `principle-prove-its-done` to pair outcomes with

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Surgical Changes"
+  short_description: "Keep edits in scope and preserve existing work"
+  default_prompt: "Use $principle-surgical-changes to review this diff for unrelated changes and preserve my edits."

@@ -153,6 +153,13 @@ jobs:
       - name: Validate portable skills
         run: uv run scripts/validate-skills.py
 
+      - name: Check Mars interfaces, scenarios and offline plan
+        run: |
+          uvx ruff check skills/mars/evals
+          uvx ruff format --check skills/mars/evals
+          uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals -v
+          uv run --with playwright python -B skills/mars/evals/check_plan.py
+
       - name: Check SQLite diagnostics and examples
         working-directory: skills/sqlite
         run: |

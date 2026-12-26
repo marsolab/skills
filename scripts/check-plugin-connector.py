@@ -39,11 +39,11 @@ async def verify(archive: Path, expected: set[str]) -> None:
                     result.content[0].text
                     == (root / "skills" / skill / "SKILL.md").read_text()
                 )
-            for skill in expected & {"golang", "refine"}:
+            for skill in expected & {"golang", "refine", "advisor"}:
                 directory = root / "skills" / skill
                 guides = sorted((directory / "references").rglob("*.md"))
                 assert guides
-                for guide in guides if skill == "refine" else guides[:1]:
+                for guide in guides[:1] if skill == "golang" else guides:
                     result = await client.call_tool(
                         "read_skill",
                         {
@@ -64,6 +64,7 @@ async def main(output: Path) -> None:
     skills = Path(__file__).resolve().parents[1] / "skills"
     await verify(output / "golang-plugin.zip", {"golang"})
     await verify(output / "refine-plugin.zip", {"refine"})
+    await verify(output / "advisor-plugin.zip", {"advisor"})
     await verify(
         output / "mars-plugin.zip",
         {"mars", "advisor", "refine", "golang", "sqlite", "mactidy"}

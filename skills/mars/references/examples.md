@@ -53,3 +53,10 @@ feasibility report, or treat that answer as approval to migrate.
 **Prefer.** Use Refine in Clarify mode to retain the report scope and
 exclusions. Continue the analysis in Mars. If the user instead asks for
 a prompt to request that report, use Rewrite and stop after the prompt.
+
+## A decision after a second opinion
+
+A reviewer recommends replacing SQLite. The user authorized a query fix
+only. Check the claimed bottleneck with Go and SQLite evidence. Keep a
+database replacement outside the current change. If it is necessary,
+explain why and seek a revised plan. The advisor cannot approve that change.

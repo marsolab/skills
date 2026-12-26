@@ -77,7 +77,7 @@ class MarsTest(unittest.TestCase):
         self.assertIn(frozenset({"boundaries", "type-system"}), covered)
 
     def test_interfaces(self):
-        for name in ["mars", *principles(), "refine"]:
+        for name in ["mars", *principles(), "refine", "advisor"]:
             with self.subTest(skill=name):
                 root = SKILLS / name
                 ui = yaml.safe_load((root / "agents/openai.yaml").read_text())[
@@ -100,7 +100,10 @@ class MarsTest(unittest.TestCase):
             with self.subTest(skill=name, scenario=case.get("id")):
                 self.assertEqual(
                     set(case)
-                    - ({"mode", "reply"} if name == "refine" else {"routes", "guides"}),
+                    - {
+                        "refine": {"mode", "reply"},
+                        "advisor": {"selection", "dispatch"},
+                    }.get(name, {"routes", "guides"}),
                     {"id", "prompt", "expect", "avoid"},
                 )
                 self.assertTrue(re.fullmatch("[a-z0-9-]+", case["id"]))
@@ -116,4 +119,6 @@ class MarsTest(unittest.TestCase):
                     for item in case[field]:
                         self.assertTrue(item.strip())
                         self.assertNotIn(item, rendered)
-        self.assertEqual({name for name, _ in seen}, {"mars", *principles(), "refine"})
+        self.assertEqual(
+            {name for name, _ in seen}, {"mars", *principles(), "refine", "advisor"}
+        )

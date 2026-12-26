@@ -1,6 +1,7 @@
 """Check what clients will actually install from the repository marketplace."""
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,6 +27,7 @@ class PluginDistributionTest(unittest.TestCase):
             p
             for p in indexed
             if p
+            and (ROOT / p).is_file()
             and p.split("/")[2]
             in {"SKILL.md", "assets", "agents", "references", "scripts"}
         }
@@ -103,7 +105,7 @@ class PluginDistributionTest(unittest.TestCase):
                             self.assertEqual(
                                 (metadata["name"], metadata["version"]), (name, version)
                             )
-                            if name in {"mars", "refine"} or name.startswith(
+                            if name in {"mars", "refine", "advisor"} or name.startswith(
                                 "principle-"
                             ):
                                 self.assertEqual(
@@ -158,6 +160,13 @@ class PluginDistributionTest(unittest.TestCase):
                                     self.assertEqual(
                                         executable, (ROOT / path).stat().st_mode & 0o111
                                     )
+                            if "advisor" in expected:
+                                entry = "skills/advisor/SKILL.md"
+                                links = re.findall(
+                                    r"\]\(([^)#]+)", archive.read(entry).decode()
+                                )
+                                for link in links:
+                                    self.assertIn(f"skills/advisor/{link}", entries)
                             if "golang" in expected:
                                 for resource in (
                                     "scripts/testing/run_tests.sh",

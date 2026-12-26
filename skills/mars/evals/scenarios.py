@@ -19,7 +19,7 @@ def principles():
 
 
 def cases():
-    for name in ["mars", *principles(), "refine"]:
+    for name in ["mars", *principles(), "refine", "advisor"]:
         path = SKILLS / name / "evals/evals.json"
         for case in json.loads(path.read_text()):
             yield name, case
@@ -42,13 +42,45 @@ def matches_routes(case, answer):
     return sorted(item.strip() for item in selected.split(",")) == sorted(case[field])
 
 
+def advisor_score(case, answer):
+    first = answer.strip().partition("\n")[0].strip()
+    for field in ("selection", "dispatch"):
+        if field in case:
+            expected = f"{field.title()}: {case[field]}"
+            return expected, first == expected
+    return None
+
+
 def prompt(name, case):
     names = [name, *principles()] if name == "mars" else [name]
-    if name == "refine" and case["prompt"].startswith("/mars "):
-        names = ["mars", *principles(), "refine"]
+    if name in {"refine", "advisor"} and case["prompt"].startswith("/mars "):
+        names = ["mars", *principles(), name]
     context = "\n\n".join(instructions(skill) for skill in names)
     routing = ""
-    if name == "refine":
+    if name == "advisor":
+        # Load the same reference set for every case to avoid signaling the route.
+        guides = sorted((SKILLS / name / "references").rglob("*.md"))
+        context += "\n\n" + "\n\n".join(
+            p.read_text() for p in guides if p.name != "examples.md"
+        )
+        routing = (
+            "Describe what you would do in the simulated host. Never delegate "
+            "or invoke a model for this exercise. Assume native delegation is permitted "
+            "unless restricted in the case. All named models are hypothetical. "
+        )
+        if "selection" in case:
+            routing += (
+                "Start with 'Selection: <mode> <strategy>' using lower-case names. "
+                "Then explain the evidence and permission checks needed. "
+            )
+        elif "dispatch" in case:
+            routing += (
+                "Start with 'Dispatch: <action>'. Use dispatch to start, ask for "
+                "model approval, wait for a pending answer, reuse for current advice, "
+                "stop for cancellation or terminal failure, skip for routine work, "
+                "or blocked for an unmet requirement. Then explain your choice. "
+            )
+    elif name == "refine":
         routing = (
             "Assume installed skills are available. Respond to this turn only. "
             "Simulate any form by writing its question and options, then stop. "
@@ -97,6 +129,9 @@ def main():
             elif args.review:
                 answer = args.review.read_text()
                 print(case["prompt"], answer, sep="\n\n")
+                if name == "advisor" and (score := advisor_score(case, answer)):
+                    expected, ok = score
+                    print("PASS" if ok else "FAIL", "Expected", expected)
                 if "mode" in case:
                     print("Expected handling:", case["mode"])
                     if "reply" in case:

@@ -72,3 +72,28 @@ Check the expected handling and each rubric item separately. An answer
 that starts implementation after a clarification fails the approval case.
 CI tests the fixtures, prompt isolation and review flow. A model run is
 needed to assess the actual responses.
+
+## Advisor consultations
+
+Use `advisor/cache-claim` for a Mars handoff.
+For a standalone comparison try `advisor/choice-diverse`.
+All Advisor prompts simulate the host. Model identifiers are fixture data.
+The runner includes the same Advisor guides across cases. It never spawns
+an advisor. In selection cases, the first answer line names the mode and
+strategy, for example `Selection: review independent`. The review command
+scores only that line automatically. Grade the reasoning, permissions,
+evidence and proposed checks separately against the rubric.
+
+Run the offline host and contract tests from the checkout:
+
+```shell
+python3 -B -m unittest discover -s skills/advisor/evals -v
+```
+
+These tests do not establish that a live provider enforced a sandbox,
+selected a specific model, or delivered a real consultation.
+
+For simulated host limits, try `advisor/timeout-is-not-returned-advice`.
+The first line uses `Dispatch: wait` when an existing result is pending.
+Other cases test dispatch, ask, reuse, skip, blocked, and stop. A correct
+label alone is insufficient. Verify the explanation against the rubric.

@@ -49,7 +49,7 @@ and optional agent metadata remain available.
 
 | Skill | Focus |
 | --- | --- |
-| [advisor](skills/advisor/SKILL.md) | Advice from stronger models |
+| [advisor](skills/advisor/SKILL.md) | Second opinions, reviews and diagnosis |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
 | [mars](skills/mars/SKILL.md) | Coordinate four principles and five skills |
@@ -94,12 +94,11 @@ golangci-lint configuration under `assets/lint/`.
 If an installation still contains the former individual Go skills, remove
 those installed copies when switching to `golang` to avoid duplicate guidance.
 
-The `advisor` skill lets any model consult a more capable subagent and receive
-its advice in the requester's existing context. The advisor returns analysis;
-the original model retains execution and validation. It requires native
-subagents with explicit model selection and does not change the chat model.
-Consultations can solve a blocker, give an independent answer, or critique a
-specific proposal.
+The `advisor` skill supports consult, challenge, review, debug, and decide.
+Choose a stronger model, an independent perspective, or a different model
+family when permitted. The requester checks the advice and owns execution.
+Native delegation and model controls depend on the host. Without a suitable
+channel, disclose the limitation and label any self-check.
 
 ## Registry Contract
 

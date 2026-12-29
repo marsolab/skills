@@ -3,6 +3,7 @@ use std::env;
 use std::ffi::OsStr;
 use std::fs;
 use std::io::{self, IsTerminal, Write};
+use std::os::fd::AsRawFd;
 use std::os::unix::fs::MetadataExt;
 use std::path::{Path, PathBuf};
 use std::process::{Command, Output};
@@ -29,7 +30,6 @@ struct ProcessCandidate {
     elapsed: String,
     rss_kib: u64,
     executable: String,
-    command: String,
 }
 
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -85,6 +85,10 @@ fn main() {
 
     let args: Vec<String> = env::args().skip(1).collect();
     let result = match args.first().map(String::as_str) {
+        Some("--version") => {
+            println!("mactidy 1.1.1");
+            Ok(())
+        }
         Some("audit") => parse_audit(&args[1..]).and_then(run_audit),
         Some("trash") => parse_trash(&args[1..]).and_then(run_trash),
         Some("retire-worktree") => parse_retire(&args[1..]).and_then(run_retire_worktree),
@@ -423,10 +427,7 @@ fn data_volume_usage() -> AppResult<DiskUsage> {
 }
 
 fn process_candidates() -> AppResult<Vec<ProcessCandidate>> {
-    let output = command_output(
-        "ps",
-        ["-axo", "pid=,ppid=,tty=,etime=,rss=,ucomm=,command="],
-    )?;
+    let output = command_output("ps", ["-axo", "pid=,ppid=,tty=,etime=,rss=,ucomm="])?;
     require_success("ps", &output)?;
     let allowed = [
         "node",
@@ -472,11 +473,29 @@ fn process_candidates() -> AppResult<Vec<ProcessCandidate>> {
             elapsed: elapsed.to_string(),
             rss_kib,
             executable: executable.to_string(),
-            command: fields.collect::<Vec<_>>().join(" "),
         });
     }
     candidates.sort_by_key(|item| std::cmp::Reverse(item.rss_kib));
     Ok(candidates)
+}
+
+fn worktree_is_clean(path: &Path) -> AppResult<bool> {
+    // Git can remove ignored files even without --force.
+    let status = git_output(
+        path,
+        [
+            "status",
+            "--porcelain=v1",
+            "--untracked-files=normal",
+            "--ignored=matching",
+            "--ignore-submodules=none",
+        ],
+    )?;
+    require_success("git status", &status)?;
+    if !status.stderr.is_empty() {
+        return Err("git status reported warnings; cannot verify worktree".into());
+    }
+    Ok(status.stdout.is_empty())
 }
 
 fn worktree_candidates(repo: &Path) -> AppResult<Vec<WorktreeCandidate>> {
@@ -488,13 +507,7 @@ fn worktree_candidates(repo: &Path) -> AppResult<Vec<WorktreeCandidate>> {
         if !worktree.path.is_dir() {
             continue;
         }
-        let status = git_output(
-            &worktree.path,
-            ["status", "--porcelain=v1", "--untracked-files=all"],
-        )?;
-        if status.status.success() {
-            worktree.clean = Some(status.stdout.is_empty());
-        }
+        worktree.clean = worktree_is_clean(&worktree.path).ok();
         let upstream = git_output(
             &worktree.path,
             [
@@ -669,7 +682,7 @@ fn run_retire_worktree(options: RetireOptions) -> AppResult<()> {
         return Err(format!("worktree is locked: {reason}"));
     }
     if worktree.clean != Some(true) {
-        return Err("worktree is dirty or its status could not be proven clean".into());
+        return Err("worktree has changes, untracked or ignored files, or unknown status".into());
     }
 
     let verify_ref = git_output(
@@ -694,11 +707,6 @@ fn run_retire_worktree(options: RetireOptions) -> AppResult<()> {
     }
 
     confirm_exact_path(&path, options.confirm.as_deref())?;
-    let status_again = git_output(&path, ["status", "--porcelain=v1", "--untracked-files=all"])?;
-    require_success("final git status", &status_again)?;
-    if !status_again.stdout.is_empty() {
-        return Err("worktree became dirty after approval; nothing changed".into());
-    }
     let head_again = git_output(&path, ["rev-parse", "HEAD"])?;
     require_success("final git rev-parse HEAD", &head_again)?;
     let head_again = String::from_utf8_lossy(&head_again.stdout)
@@ -726,6 +734,9 @@ fn run_retire_worktree(options: RetireOptions) -> AppResult<()> {
         ));
     }
     let path_string = path.to_string_lossy().into_owned();
+    if !worktree_is_clean(&path)? {
+        return Err("worktree has changes, untracked or ignored files after approval".into());
+    }
     let removed = git_output(&repo, ["worktree", "remove", path_string.as_str()])?;
     require_success("git worktree remove", &removed)?;
     println!(
@@ -777,20 +788,24 @@ fn confirm_exact_path(path: &Path, supplied: Option<&Path>) -> AppResult<()> {
 }
 
 fn reject_open_files(path: &Path) -> AppResult<()> {
-    let path_string = path.to_string_lossy().into_owned();
-    let output = command_output("lsof", ["-nP", "+D", path_string.as_str()])?;
-    let stdout = String::from_utf8_lossy(&output.stdout);
-    let stderr = String::from_utf8_lossy(&output.stderr);
-    if !stderr.trim().is_empty() {
+    // A silent nonzero exit is ambiguous. Hold a known descriptor so even
+    // an idle directory must produce a positive, verifiable lsof result.
+    let probe =
+        fs::File::open(path).map_err(|error| format!("cannot open {}: {error}", path.display()))?;
+    let output = command_output(
+        "lsof",
+        [
+            OsStr::new("-nP"),
+            OsStr::new("-Fpf"),
+            OsStr::new("+D"),
+            path.as_os_str(),
+        ],
+    )?;
+    let expected = format!("p{}\nf{}\n", std::process::id(), probe.as_raw_fd());
+    if !output.status.success() || !output.stderr.is_empty() || output.stdout != expected.as_bytes()
+    {
         return Err(format!(
-            "could not prove {} has no open files: {}",
-            path.display(),
-            stderr.trim()
-        ));
-    }
-    if output.status.success() && stdout.lines().count() > 1 {
-        return Err(format!(
-            "open files exist below {}; close the owning processes first",
+            "lsof found open files or could not verify {}; nothing moved",
             path.display()
         ));
     }
@@ -912,12 +927,11 @@ fn print_audit_text(
     println!("\nDetached process review candidates: {}", processes.len());
     for item in processes {
         println!(
-            "pid={} rss={} elapsed={} exec={} cmd={}",
+            "pid={} rss={} elapsed={} exec={}",
             item.pid,
             human_bytes(item.rss_kib.saturating_mul(1024)),
             item.elapsed,
-            item.executable,
-            item.command
+            item.executable
         );
     }
 
@@ -979,14 +993,13 @@ fn print_audit_json(
     for (index, item) in processes.iter().enumerate() {
         comma(&mut output, index);
         output.push_str(&format!(
-            "{{\"pid\":{},\"ppid\":{},\"tty\":\"{}\",\"elapsed\":\"{}\",\"rss_kib\":{},\"executable\":\"{}\",\"command\":\"{}\"}}",
+            "{{\"pid\":{},\"ppid\":{},\"tty\":\"{}\",\"elapsed\":\"{}\",\"rss_kib\":{},\"executable\":\"{}\"}}",
             item.pid,
             item.ppid,
             json_escape(&item.tty),
             json_escape(&item.elapsed),
             item.rss_kib,
-            json_escape(&item.executable),
-            json_escape(&item.command)
+            json_escape(&item.executable)
         ));
     }
     output.push(']');

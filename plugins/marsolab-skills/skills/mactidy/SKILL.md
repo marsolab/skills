@@ -9,7 +9,7 @@ description: >-
   cleanup plan. Visualize audited usage and help the user choose what to remove.
   Do not use for general malware removal or indiscriminate system cleaning.
 metadata:
-  version: "1.3.2"
+  version: "1.3.3"
   tags: "macos, cleanup, disk-space, memory, worktrees, caches, processes, ai-agents"
 ---
 
@@ -56,15 +56,16 @@ the Mac. Installation alone does not authorize cleanup in `inspect` mode.
 
 The bundled `mactidy-cli` project installs an executable named `mactidy`.
 Resolve bundled paths relative to this `SKILL.md`. Check `command -v mactidy`,
-then `~/.local/bin/mactidy` if it is not on `PATH`. Verify the executable with
-`help` and use it for the requested workflow.
+then `~/.local/bin/mactidy` if it is not on `PATH`. Verify that `--version` reports
+`mactidy 1.1.1` and that `help` lists all three commands.
 
 If missing, install the bundled source to `~/.local/bin/mactidy` automatically
 using [references/cli.md](references/cli.md). CLI setup is part of both modes;
 it does not need a separate confirmation. Use the resolved executable path
 directly if its directory is absent from `PATH`; do not edit shell profiles or
 use `sudo`. If an existing executable fails verification, preserve it and
-report the conflict rather than overwrite it.
+report the conflict. Build the bundled CLI in a temporary directory and use
+its verified absolute path for this run.
 
 Use one structured audit to collect the routine evidence:
 
@@ -206,9 +207,13 @@ For every candidate, establish all applicable facts:
 - the supported removal method and how it can be restored or rebuilt;
 - dependencies, open files, listeners, mounts, and owning processes.
 
+Keep worktrees with ignored files, including local secrets and caches.
 For worktrees, check status, untracked files, upstream divergence, and the
 repository's current worktree registry. Remove through `git worktree remove`,
 not filesystem deletion. Never use `--force` to bypass unexplained state.
+
+Skip Trash moves if either `lsof` check fails or gives ambiguous results.
+Never bypass a failed check with a manual move.
 
 For processes, capture PID, start time, executable, UID, parent, elapsed time,
 cwd, open files, and listening ports. Inspect arguments only when needed and

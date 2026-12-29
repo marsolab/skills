@@ -12,14 +12,14 @@ tool-specific directory layout:
 
 ```bash
 git -C /path/to/repo worktree list --porcelain
-git -C /path/to/worktree status --short --branch
+git -C /path/to/worktree status --short --branch --ignored=matching
 git -C /path/to/worktree ls-files --others --exclude-standard
 git -C /path/to/worktree log --oneline '@{upstream}..HEAD'
 ```
 
 An absent upstream is a finding, not permission to remove the worktree. Check
 whether its branch or detached commit is reachable from a retained ref. Remove
-only an approved clean worktree:
+only an approved clean worktree with no ignored files:
 
 ```bash
 git -C /path/to/repo worktree remove /exact/worktree/path
@@ -136,7 +136,7 @@ subset; it is not the largest consumers across all applications.
 Start with a review list, not a killer heuristic:
 
 ```bash
-ps -axo pid=,ppid=,tty=,etime=,rss=,command=
+ps -axo pid=,ppid=,tty=,etime=,rss=,ucomm=
 lsof -a -p <pid> -d cwd
 lsof -nP -a -p <pid> -i
 ```

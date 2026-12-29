@@ -8,10 +8,10 @@ Rust utility. The source is dependency-free and lives at
 
 The project directory is named `mactidy-cli`; its executable is `mactidy`.
 Before either skill mode, check `command -v mactidy`, then the executable at
-`~/.local/bin/mactidy`. Run the resolved executable's `help` and confirm it
-supports `audit`, `trash`, and `retire-worktree`. Reuse a working installation.
-Preserve and report an incompatible or broken executable rather than replace
-it automatically.
+`~/.local/bin/mactidy`. Reuse it only if `--version` reports `mactidy 1.1.1`
+and `help` lists `audit`, `trash`, and `retire-worktree`. Preserve and report
+any incompatible executable. In that case run only the build and verification
+steps below. Use the temporary binary by absolute path and skip installation.
 
 If absent, install the bundled source to the user-owned `~/.local/bin` without
 a separate confirmation. Set `MACTIDY_SKILL_DIR` to the resolved directory
@@ -25,7 +25,14 @@ MACTIDY_BUILD_DIR=$(mktemp -d "${TMPDIR:-/tmp}/mactidy-build.XXXXXX") || exit 1
 rustc --edition=2021 -O \
   "$MACTIDY_SKILL_DIR/scripts/mactidy-cli/src/main.rs" \
   -o "$MACTIDY_BUILD_DIR/mactidy" &&
-  "$MACTIDY_BUILD_DIR/mactidy" help &&
+  "$MACTIDY_BUILD_DIR/mactidy" --version &&
+  "$MACTIDY_BUILD_DIR/mactidy" help || exit 1
+```
+
+Only for a missing installation, run this step after verification.
+
+```bash
+  test ! -e "$MACTIDY_BIN" && test ! -L "$MACTIDY_BIN" &&
   mkdir -p "$HOME/.local/bin" &&
   install -m 755 "$MACTIDY_BUILD_DIR/mactidy" "$MACTIDY_BIN" &&
   "$MACTIDY_BIN" help
@@ -39,9 +46,10 @@ cargo build --release --locked \
   --target-dir "$MACTIDY_BUILD_DIR/target"
 ```
 
-Verify `"$MACTIDY_BUILD_DIR/target/release/mactidy" help` and install that
-executable to the same destination. Remove only the temporary build directory
-created for this setup after verification.
+Verify `--version` and `help` on `$MACTIDY_BUILD_DIR/target/release/mactidy`.
+Install it only if the CLI was missing. When using a temporary binary, set
+`MACTIDY_BIN` to its absolute path. Remove the temporary build directory
+only after the last command that uses it.
 
 Use `"$MACTIDY_BIN"` for subsequent commands if `~/.local/bin` is not on `PATH`.
 Do not change shell startup files, use `sudo`, overwrite another executable,
@@ -98,6 +106,9 @@ automation. Its top-level fields are:
 | `worktrees` | HEAD, branch, lock, dirty, upstream, and ahead evidence |
 | `warnings` | Paths or repositories that could not be fully inspected |
 
+Process reports omit arguments. CLI 1.1.1 removes the JSON `command` field.
+Use `executable` for the process name.
+
 Directory bytes are approximate. The scanner counts each hardlinked inode once
 within a candidate, but APFS clones can still make logical size differ from
 physical recovery. Worktree `clean`, `ahead`, and age are evidence, not an
@@ -116,7 +127,9 @@ has no process-kill command.
 The exact artifact must resolve strictly below the exact cleanup root. The CLI
 refuses system-wide roots, the home directory as a cleanup root, symlinks,
 unknown names, open files, target drift, cross-volume copy/delete fallbacks,
-and destination overwrite.
+and destination overwrite. Before and after confirmation, the CLI holds a
+directory descriptor during `lsof +D`. Only a successful scan that reports
+exactly that descriptor and no diagnostics permits the move.
 
 Interactive use prompts the operator to type the canonical path:
 
@@ -154,7 +167,8 @@ mactidy retire-worktree \
 
 The CLI requires the target to be a registered linked worktree, not the main
 worktree; clean and unlocked; and already reachable from `--merged-into`. It
-re-checks status, HEAD, and ancestry after confirmation, then runs ordinary
+treats ignored files as local data, including ignored directories. It checks
+status, HEAD, and ancestry again after confirmation, then runs ordinary
 `git worktree remove` without `--force`. The ref choice remains a user or
 repository-policy decision; do not invent `origin/main` when another retained
 ref is authoritative.

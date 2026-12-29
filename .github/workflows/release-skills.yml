@@ -135,7 +135,7 @@ jobs:
   mactidy-tests:
     name: Test Mactidy on macOS
     if: github.event_name != 'schedule'
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v6

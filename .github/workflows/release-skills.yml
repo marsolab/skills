@@ -132,11 +132,30 @@ jobs:
           TEST_REDIS_ADDR: 127.0.0.1:${{ job.services.redis.ports['6379'] }}
         run: scripts/go-skill test --require-integration --race evals/integration
 
+  mactidy-tests:
+    name: Test Mactidy on macOS
+    if: github.event_name != 'schedule'
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v6
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - name: Check Mactidy and run Rust tests
+        working-directory: skills/mactidy
+        run: |
+          bash -n scripts/inventory.sh
+          python3 -m json.tool evals/evals.json > /dev/null
+          cargo fmt --manifest-path scripts/mactidy-cli/Cargo.toml --check
+          cargo test --manifest-path scripts/mactidy-cli/Cargo.toml --all-targets --locked
+
   validate:
     name: Validate skills
-    needs: [go-scope, go-examples, go-tools]
+    needs: [go-scope, go-examples, go-tools, mactidy-tests]
     if: >-
       !cancelled() && github.event_name != 'schedule' &&
+      needs.mactidy-tests.result == 'success' &&
       needs.go-examples.result == 'success' &&
       (needs.go-tools.result == 'success' || needs.go-scope.outputs.full == 'false')
     runs-on: ubuntu-24.04

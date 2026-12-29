@@ -95,8 +95,8 @@ done
 
 echo
 echo "Detached-process review candidates (not proven orphans)"
-printf "PID\tPPID\tTTY\tELAPSED\tRSS_KIB\tEXECUTABLE\tCOMMAND\n"
-ps -axo pid=,ppid=,tty=,etime=,rss=,ucomm=,command= 2>/dev/null |
+printf "PID\tPPID\tTTY\tELAPSED\tRSS_KIB\tEXECUTABLE\n"
+ps -axo pid=,ppid=,tty=,etime=,rss=,ucomm= 2>/dev/null |
     awk '
         BEGIN {
             tool_names = "^(node|nodejs|bun|deno|vite|webpack|"
@@ -105,7 +105,7 @@ ps -axo pid=,ppid=,tty=,etime=,rss=,ucomm=,command= 2>/dev/null |
         $2 == 1 && $3 == "??" {
             executable = tolower($6)
             if (executable ~ tool_names) {
-                print
+                printf "%s\t%s\t%s\t%s\t%s\t%s\n", $1, $2, $3, $4, $5, $6
             }
         }
     '

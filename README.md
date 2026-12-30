@@ -52,8 +52,11 @@ and optional agent metadata remain available.
 | [advisor](skills/advisor/SKILL.md) | Second opinions, reviews and diagnosis |
 | [golang](skills/golang/SKILL.md) | Go development, testing, and tooling |
 | [mactidy](skills/mactidy/SKILL.md) | Safe macOS agent-development cleanup |
-| [mars](skills/mars/SKILL.md) | Coordinate four principles and five skills |
+| [mars](skills/mars/SKILL.md) | Coordinate seven principles and five skills |
+| [principle-find-the-root-cause][cause] | Diagnose unexplained failures |
 | [principle-keep-it-simple][simple] | Choose the simplest solution |
+| [principle-make-it-reversible][recover] | Limit risk and test recovery |
+| [principle-own-the-outcome][own] | Follow work through delivery |
 | [principle-plan-before-act][plan] | Agree on a plan before implementation |
 | [principle-prove-its-done][prove] | Design guarantees and verify outcomes |
 | [principle-surgical-changes][scope] | Keep edits within scope |
@@ -63,20 +66,25 @@ and optional agent metadata remain available.
 | [sqlite](skills/sqlite/SKILL.md) | Production SQLite engineering |
 | [things](skills/things/SKILL.md) | Capture tasks in Things 3 |
 
+[cause]: skills/principle-find-the-root-cause/SKILL.md
+[recover]: skills/principle-make-it-reversible/SKILL.md
+[own]: skills/principle-own-the-outcome/SKILL.md
 [prove]: skills/principle-prove-its-done/SKILL.md
 [simple]: skills/principle-keep-it-simple/SKILL.md
 [plan]: skills/principle-plan-before-act/SKILL.md
 [scope]: skills/principle-surgical-changes/SKILL.md
 
-The `mars` plugin includes Mars, four principles, and five task-specific
+The `mars` plugin includes Mars, seven principles, and five task-specific
 skills. Mars selects only the skills needed for the current task. Each
 skill also works independently. The standalone Mars release ZIP contains
-only the entry point. To install all ten skills with the CLI, run:
+only the entry point. To install all 13 skills with the CLI, run:
 
 ```shell
 npx skills add marsolab/skills --skill mars principle-plan-before-act \
   principle-keep-it-simple principle-surgical-changes \
-  principle-prove-its-done golang sqlite advisor mactidy refine
+  principle-prove-its-done principle-find-the-root-cause \
+  principle-make-it-reversible principle-own-the-outcome \
+  golang sqlite advisor mactidy refine
 ```
 
 When upgrading from Mars 0.2.0, replace the old standalone Goal-Driven

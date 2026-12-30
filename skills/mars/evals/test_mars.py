@@ -1,7 +1,11 @@
 """Check skill interfaces and evaluation inputs, without a model call."""
 
 import re
+import subprocess
+import sys
+import tempfile
 import unittest
+from itertools import combinations
 
 import yaml
 from scenarios import SKILLS, cases, matches_routes, principles, prompt, routes
@@ -11,7 +15,7 @@ class MarsTest(unittest.TestCase):
     def test_dependencies(self):
         available = {p.parent.name for p in SKILLS.glob("principle-*/SKILL.md")}
         self.assertEqual(set(principles()), available)
-        self.assertEqual(len(available), 4)
+        self.assertEqual(len(available), 7)
 
     def test_routing(self):
         available = routes()
@@ -31,13 +35,83 @@ class MarsTest(unittest.TestCase):
             self.assertEqual(len(selected), len(set(selected)))
             covered.add(frozenset(selected))
             answer = ", ".join(reversed(selected)) or "none"
-            self.assertTrue(matches_routes(case, f"Skills: {answer}\nNext step"))
+            line = f"Skills: {answer}"
+            if "principles" in case:
+                line += "\nPrinciples: " + (
+                    ", ".join(reversed(case["principles"])) or "none"
+                )
+            self.assertTrue(matches_routes(case, line + "\nNext step"))
             self.assertFalse(matches_routes(case, f"Skills: {answer}, extra"))
             self.assertFalse(matches_routes(case, ""))
         self.assertIn(frozenset(), covered)
         self.assertIn(frozenset({"golang", "sqlite"}), covered)
         for name in available:
             self.assertIn(frozenset({name}), covered)
+
+    def test_conditional_principles(self):
+        optional = {
+            "principle-find-the-root-cause",
+            "principle-make-it-reversible",
+            "principle-own-the-outcome",
+        }
+        body = (SKILLS / "mars/SKILL.md").read_text()
+        section = body.split("## Conditional principles")[1].split("## How to apply")[0]
+        self.assertEqual(set(re.findall(r"`(principle-[a-z-]+)`", section)), optional)
+        covered = set()
+        for name, case in cases():
+            if "principles" not in case:
+                continue
+            self.assertEqual(name, "mars")
+            with self.subTest(case=case["id"]):
+                selected = case["principles"]
+                self.assertIsInstance(selected, list)
+                self.assertEqual(len(selected), len(set(selected)))
+                covered.add(frozenset(selected))
+                header = "Skills: " + (", ".join(case["routes"]) or "none")
+                second = "Principles: " + (", ".join(selected) or "none")
+                self.assertIn("Principles: ", prompt(name, case))
+                self.assertFalse(matches_routes(case, header))
+                self.assertFalse(
+                    matches_routes(case, header + "\n" + second + ", extra")
+                )
+                self.assertFalse(matches_routes(case, "Skills: extra\n" + second))
+                for other in optional:
+                    wrong = set(selected) ^ {other}
+                    line = "Principles: " + (", ".join(wrong) or "none")
+                    self.assertFalse(matches_routes(case, header + "\n" + line))
+        self.assertEqual(
+            covered,
+            {
+                frozenset(combo)
+                for size in range(len(optional) + 1)
+                for combo in combinations(optional, size)
+            },
+        )
+
+    def test_review_conditional_answer(self):
+        runner = SKILLS / "mars/evals/scenarios.py"
+        command = [sys.executable, "-B", str(runner), "mars/diagnose"]
+        blind = subprocess.check_output(command, text=True)
+        self.assertNotIn("Expected principles:", blind)
+        self.assertNotIn("Principles: principle-find-the-root-cause", blind)
+        with tempfile.NamedTemporaryFile(mode="w+") as answer:
+            for suffix, verdict in [
+                ("", "PASS"),
+                (", principle-find-the-root-cause", "FAIL"),
+            ]:
+                answer.seek(0)
+                answer.truncate()
+                answer.write(
+                    "Skills: golang\nPrinciples: principle-find-the-root-cause" + suffix
+                )
+                answer.flush()
+                result = subprocess.check_output(
+                    [*command, "--review", answer.name], text=True
+                )
+                self.assertIn(f"Routing: {verdict}", result)
+                self.assertIn(
+                    "Expected principles: principle-find-the-root-cause", result
+                )
 
     def test_prove_its_done_guides(self):
         root = SKILLS / "principle-prove-its-done"
@@ -103,7 +177,9 @@ class MarsTest(unittest.TestCase):
                     - {
                         "refine": {"mode", "reply"},
                         "advisor": {"selection", "dispatch"},
-                    }.get(name, {"routes", "guides"}),
+                        "mars": {"routes", "principles"},
+                        "principle-prove-its-done": {"guides"},
+                    }.get(name, set()),
                     {"id", "prompt", "expect", "avoid"},
                 )
                 self.assertTrue(re.fullmatch("[a-z0-9-]+", case["id"]))

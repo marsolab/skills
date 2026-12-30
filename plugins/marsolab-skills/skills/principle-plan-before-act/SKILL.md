@@ -1,19 +1,18 @@
 ---
 name: principle-plan-before-act
 description: >-
-  Inspect context, clarify intent, compare options, and agree on a plan.
+  Inspect context, clarify intent and match planning to the risk.
   Use when the user requests a plan, when a change involves unresolved
   decisions, or during the planning phase of Mars.
 metadata:
-  version: "0.2.0"
+  version: "0.5.0"
 ---
 
 # Plan Before Act
 
 ## Intent
 
-Understand the problem and why it matters. Agree on the solution before
-you implement it.
+Understand the problem and why it matters. Match planning to the risk.
 
 ## When to apply
 
@@ -29,9 +28,28 @@ for analysis alone, deliver the analysis without starting implementation.
 1. Compare viable options against the same requirements. Give the benefit
    and cost of each. Recommend one and explain why. If only one fits,
    explain the constraint that rules out alternatives.
-1. State the scope, steps, success criteria, and checks. Ask for approval
-   once and wait. Under Mars, return the proposal to Mars for this step.
-   Reuse approval for an unchanged plan.
+1. Name the goal, exclusions, steps and acceptance checks. Identify the
+   decision each open question changes. Skip questions with no effect.
+   Challenge both the user's premise and your own preferred approach.
+
+## Approval
+
+Under Mars, follow its mode and let Mars handle approval. When used alone,
+apply the same decision rules.
+
+- **Quick** only for a directly requested, unambiguous, low-risk, local,
+  easily reversible edit with an exact target and a direct check. Give
+  one line describing both and proceed. Exclude conflicting work, shared
+  contracts, installs, external effects, sensitive data and requests to wait.
+- **Standard** for other routine changes. Give a short plan and wait for
+  approval.
+- **Critical** for high or irreversible risk. Include affected resources,
+  possible loss, recovery and stop conditions. Obtain explicit approval
+  covering the risks before acting.
+
+Reuse approval for unchanged work. A clarification alone grants none.
+If risk, target or scope changes, pause and agree on the revised part.
+A request for a plan ends at the plan.
 
 ## Presentation
 

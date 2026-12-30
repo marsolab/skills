@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "principle-surgical-changes",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Protect existing work and limit changes to the agreed task. Use before editing a working tree, when making a focused fix, and when reviewing a diff for unrelated changes.",
   "author": {
     "name": "Marsolab"

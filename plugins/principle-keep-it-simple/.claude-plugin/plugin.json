@@ -1,6 +1,6 @@
 {
   "name": "principle-keep-it-simple",
-  "version": "0.2.0",
+  "version": "0.5.0",
   "description": "Choose the simplest approach that satisfies current requirements. Use when comparing designs, considering a dependency or abstraction, or reviewing a change for unnecessary complexity.",
   "author": {
     "name": "Marsolab"

@@ -5,7 +5,7 @@ description: >-
   Use for unexplained regressions, recurring incidents, flaky tests, or
   a failed check whose cause could change the solution.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Find the Root Cause
@@ -33,6 +33,18 @@ evidence, reuse that evidence. Skip diagnosis for routine feature work.
 1. Explain the mechanism and propose a focused fix. Respect the requested
    scope. For urgent containment, state what it buys, when to remove it
    and what remains unknown.
+
+## When a hypothesis fails
+
+For complex incidents use a short table with each hypothesis, prediction,
+actual evidence and verdict (supported, rejected or open). Compare the
+last working revision with the failing one on equivalent inputs. A first
+bad revision narrows the search but does not explain the mechanism.
+
+Stop speculative edits when a prediction fails. Remove only your own
+unsuccessful experiment, restore a known baseline and choose a check
+that separates the remaining explanations. If factors interact, test
+each alone and together. Report confidence and unresolved alternatives.
 
 ## Common mistakes
 

@@ -16,3 +16,11 @@ needs a review point. Verify the fix under the original limit.
 **Prefer.** Replay sanitized events against a fake gateway. Fix the clock
 and vary callback order. If only reversed delivery loses the receipt, trace
 the state transition and test both orders. Without a trace, report the gap.
+
+## Interacting causes
+
+**Avoid.** Keep increasing timeouts after the prediction fails.
+
+**Prefer.** Replay the last working and failing cases with the same fixture.
+Test parallelism and cache state separately, then together. If only warm
+parallel runs fail, report the interaction and the open mechanism.

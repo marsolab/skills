@@ -16,3 +16,10 @@ and identify the specific permission still needed.
 **Prefer.** Look up the original job ID. If complete, verify the output.
 If pending, follow that job. If its state cannot be determined, report
 the uncertainty and avoid a duplicate charge.
+
+## Cancellation during a retry
+
+**Avoid.** Keep submitting jobs after a stop request.
+
+**Prefer.** Stop new attempts. Check whether cancellation of the existing job
+is safe and authorized. Report effects that might still complete.

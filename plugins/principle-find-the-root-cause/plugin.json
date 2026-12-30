@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "principle-find-the-root-cause",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "description": "Trace a failure to a cause and separate fixes from temporary relief. Use for unexplained regressions, recurring incidents, flaky tests, or a failed check whose cause could change the solution.",
   "author": {
     "name": "Marsolab"

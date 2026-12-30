@@ -1,4 +1,4 @@
 interface:
   display_name: "Mars"
-  short_description: "Plan, diagnose, protect data and verify delivery"
+  short_description: "Match the plan and verification to the risk"
   default_prompt: "Use $mars to take this task from an agreed plan to a verified result."

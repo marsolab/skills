@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "principle-prove-its-done",
-  "version": "0.3.0",
+  "version": "0.5.0",
   "description": "Define success criteria, design enforceable guarantees, and check outcomes. Use when modeling state, validating inputs, designing types, handling retries, reproducing bugs, interpreting measurements, or verifying a result.",
   "author": {
     "name": "Marsolab"

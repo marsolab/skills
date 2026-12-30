@@ -5,7 +5,7 @@ description: >-
   Use before destructive operations, migrations, production rollouts,
   permission changes or disclosure of sensitive data.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Make It Reversible
@@ -20,6 +20,22 @@ can be undone and what will remain visible or lost.
 Use when a mistake could destroy data, expose information, interrupt service
 or affect others. Match safeguards to the impact. An ordinary local text
 edit with a known diff rarely needs a separate recovery plan.
+
+## Classify by the worst plausible effect
+
+- **Low** — isolated, reversible edit. Preserve the baseline and check the diff.
+- **Medium** — dependency or shared behavior change. Preview the impact,
+  check compatibility and rehearse undo in isolation where practical.
+- **High** — production, availability or unique data at risk. Use a limited
+  rollout, observable stop threshold and tested recovery.
+- **Irreversible** — permanent loss or disclosure. Prefer a reversible
+  substitute. Identify residual consequences and require explicit authority
+  covering them. Do not proceed if a required safeguard is missing.
+
+High and irreversible operations require Critical handling in Mars.
+Use Standard for medium risk. Low risk alone does not establish Quick.
+Start with a dry run when supported. Check what the preview cannot prove.
+If the effect is uncertain, investigate before choosing a lower level.
 
 ## How to apply
 

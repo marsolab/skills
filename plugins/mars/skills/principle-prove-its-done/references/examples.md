@@ -34,3 +34,11 @@ the transition from pending to running and claim it atomically. In a test
 environment, send duplicate requests and interrupt a worker. Inspect job
 state and the recorded effects. If reporting a speedup, run the same mix
 of retries and compare completed jobs, errors, and latency.
+
+## Incomplete release
+
+**Avoid.** Call a release verified because local tests pass.
+
+**Prefer.** Confirm the regression test fails for the original defect. Check
+the deployed revision and report a missing remote permission as a blocker for
+that check. Keep local evidence separate.

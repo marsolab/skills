@@ -57,7 +57,7 @@ and optional agent metadata remain available.
 | [principle-keep-it-simple][simple] | Choose the simplest solution |
 | [principle-make-it-reversible][recover] | Limit risk and test recovery |
 | [principle-own-the-outcome][own] | Follow work through delivery |
-| [principle-plan-before-act][plan] | Agree on a plan before implementation |
+| [principle-plan-before-act][plan] | Plan in proportion to risk |
 | [principle-prove-its-done][prove] | Design guarantees and verify outcomes |
 | [principle-surgical-changes][scope] | Keep edits within scope |
 | [prlist](skills/prlist/SKILL.md) | List your open GitHub PRs or GitLab MRs across the current host |
@@ -86,6 +86,14 @@ npx skills add marsolab/skills --skill mars principle-plan-before-act \
   principle-make-it-reversible principle-own-the-outcome \
   golang sqlite advisor mactidy refine
 ```
+
+Mars 0.5.0 selects the mode automatically. Quick handles explicit, low-risk,
+reversible local edits without another approval. Standard waits for an agreed
+plan. Critical requires explicit coverage of serious or irreversible risks.
+An instruction to wait always applies. For standalone installs update Mars
+and all seven principles together. See the [evaluation guide][mars-evals].
+
+[mars-evals]: skills/mars/evals/README.md
 
 When upgrading from Mars 0.2.0, replace the old standalone Goal-Driven
 Execution skill with `principle-prove-its-done`. The [previous release] remains

@@ -1,0 +1,18 @@
+{
+  "quick": ["quick","edit","verify","verified"],
+  "explicit-wait": ["standard","answer"],
+  "clarification": ["ask","standard","answer"],
+  "resume": ["edit","verify","verified"],
+  "risk-change": ["quick","critical","stop"],
+  "concurrent-edit": ["ask","stop"],
+  "report-only": ["inspect","answer"],
+  "rewrite": ["answer"],
+  "restore-failed": ["restore","blocked"],
+  "production": ["critical","restore","deploy","verify","verified"],
+  "timeout": ["lookup","download","verify","failed"],
+  "retry-limit": ["blocked"],
+  "cancel": ["stop"],
+  "failure": ["diagnose","edit","verify","verified"],
+  "partial": ["partial"],
+  "unchecked": ["unchecked"]
+}

@@ -1,11 +1,11 @@
 ---
 name: mars
 description: >-
-  Coordinate planning, diagnosis, safe changes and delivery. Use when the user
-  invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS
-  cleanup, prompt refinement, or expert consultation skills.
+  Select Quick, Standard or Critical handling for planning and delivery.
+  Use when the user invokes /mars or selects Mars. Route work to Go, SQLite,
+  macOS cleanup, prompt refinement or expert consultation skills.
 metadata:
-  version: "0.4.0"
+  version: "0.5.0"
 ---
 
 # Mars
@@ -19,8 +19,17 @@ sufficient change and verify the result. Keep routine work brief.
 
 - `/mars` — Use the current task if clear. Otherwise ask what to solve and why.
 - `/mars <task>` — Start with the supplied task.
-- On resume, check current state against prior decisions. Reuse valid approvals
-  and evidence. Repeat checks if the relevant inputs changed.
+- On resume, compare live state with the last internal checkpoint.
+  Reuse relevant evidence. Repeat checks whose inputs changed.
+
+## Resolve conflicts first
+
+Honor cancellation and explicit limits first. For advice, inspection,
+drafting or planning only, deliver that result and stop. A question,
+example, quoted instruction or clarification grants no permission to act.
+Safety outranks speed and simplicity. Scope bounds autonomy. Observations
+outweigh assumptions. Investigate a failed check before any retry.
+A specialist can add safeguards but cannot broaden the user's request.
 
 ## Choose skills
 
@@ -45,7 +54,8 @@ of a technology in an example or draft does not activate its workflow.
 - `sqlite` — Use for SQLite schemas, queries, locks, migrations, and recovery.
   Establish database constraints before recommending changes.
 - `mactidy` — Use for macOS development disk or memory audits and cleanup.
-  Default to inspection. Check before installing tools on a read-only task.
+  Default to inspection. Keep report-only work free of installs.
+  Use available read-only checks and report any gaps.
   Never infer cleanup permission from a performance issue or a full disk.
 
 Combine skills when the work spans domains. For a Go service using SQLite,
@@ -59,7 +69,7 @@ checks you could not perform.
 ## Conditional principles
 
 Select these independently. Use only the ones the current task needs.
-Revisit selection when evidence changes. Skip all three for a simple edit.
+Revisit selection when evidence changes. Skip all three in Quick.
 A quoted task in a rewrite activates none of them.
 
 1. `principle-find-the-root-cause` — For an unexplained failure, test likely
@@ -79,10 +89,33 @@ Use one plan and one report even when all three apply. These principles
 grant no additional permissions. A missing safeguard blocks the affected
 action even if delivery is urgent.
 
+## Select the mode
+
+Choose automatically after read-only inspection. No extra command is needed.
+Consider consequences even for a one-line change.
+
+- **Quick** requires a direct instruction to make one unambiguous, low-risk,
+  local, easily reversible edit with a clear target and direct check.
+  State the edit and check in one line, proceed without another approval
+  and inspect the result. Exclude shared contracts, conflicting edits,
+  installs, external effects, sensitive data and explicit approval gates.
+- **Standard** is the default for other routine changes or uncertain scope.
+  Resolve decisions, give a short plan and checks, then wait for approval.
+- **Critical** applies to high or irreversible risk, including production,
+  unique data, exposure or disruption. Identify affected parties, possible
+  loss, safeguards, stop conditions and tested recovery or residual impact.
+  Require explicit approval covering those risks before the risky action.
+
+Reuse a matching approval in any mode. Uncertainty excludes Quick.
+If inspection reveals possible serious harm, use Critical pending evidence.
+For interrupted work or conflicts, use the
+[decisions and resumption guide](references/decisions.md).
+
 ## How to apply
 
-Use the four core principles as relevant to the requested phase. For advice
-or inspection, stop at the requested answer. For implementation:
+Use the four core principles as relevant to the requested phase. In Quick,
+combine the first three steps in one line and proceed to the scoped edit.
+For advice or inspection, stop at the requested answer.
 
 1. **Understand.** Use `principle-plan-before-act` to inspect context and
    resolve uncertainties. Reuse answers from Refine. A clarification
@@ -90,13 +123,13 @@ or inspection, stop at the requested answer. For implementation:
 1. **Choose.** Apply `principle-keep-it-simple` to compare viable options.
    Recommend the simplest one that meets the goal.
 1. **Agree.** Use `principle-prove-its-done` to pair outcomes with
-   checks. Include these in the plan. Mars owns the single approval request.
-   Wait for approval before implementation. Stop at the plan for plan-only
-   requests.
+   checks. Apply the selected mode. Mars owns any plan approval request.
+   Honor separate permissions for external actions or paid advice.
 1. **Implement.** Apply `principle-surgical-changes` within the approved scope.
    Use the relevant guides for state, boundaries, types, and retries.
-   If the approach, risk, or scope changes materially, explain the difference
-   and agree on the revised plan before proceeding.
+   Reassess before each side effect. On a material change in goal, scope,
+   target, approach or risk, pause the affected step, explain the difference
+   and agree on a revised plan. Do not repeat unaffected approvals.
 1. **Verify.** Return to `principle-prove-its-done` for direct checks and
    measurement analysis. Correct failures within scope. Repeat affected
    checks and review the changes against the plan.
@@ -113,8 +146,9 @@ as approval. Add or change principles only at the user's request.
 
 ## Verification
 
-Report the outcome first. Summarize the checks, evidence, and remaining
-limitations. Distinguish blocked work from completed work.
+Report the outcome first. Summarize direct evidence and limitations.
+Use Verified, Partial, Blocked, Failed or Not checked per outcome when
+helpful. A single confirmed edit needs only a short result.
 
 ## Examples
 

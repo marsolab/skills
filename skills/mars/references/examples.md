@@ -77,5 +77,14 @@ If restoration fails in isolation, stop the live change and report the gap.
 **Avoid.** Start an investigation, create a backup procedure and ask whether
 to publish the correction.
 
-**Prefer.** Reuse approval for the exact edit. Apply Surgical Changes and
-verify the diff. No conditional principle or specialist is needed.
+**Prefer.** For a direct request to fix a unique spelling error in a
+local draft, say “I’ll correct the heading and check the diff.” Make the
+edit and verify the diff. No further approval or specialist is needed.
+
+## A one-line change grows
+
+**Avoid.** Stay in Quick because the diff is short.
+
+**Prefer.** A draft correction can proceed in Quick. If the word is a public
+field name, pause for a Standard compatibility plan. If the edit immediately
+changes production routing, use Critical and confirm impact and recovery.

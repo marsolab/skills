@@ -17,6 +17,18 @@ class MarsTest(unittest.TestCase):
         self.assertEqual(set(principles()), available)
         self.assertEqual(len(available), 7)
 
+    def test_approval_contract(self):
+        for name in ("mars", "principle-plan-before-act"):
+            body = (SKILLS / name / "SKILL.md").read_text()
+            for mode in ("Quick", "Standard", "Critical"):
+                self.assertIn(f"**{mode}**", body)
+            self.assertIn("reversible", body)
+            self.assertIn("approval", body)
+        for name in ["mars", *principles()]:
+            body = (SKILLS / name / "SKILL.md").read_text()
+            for resource in re.findall(r"\]\((references/[^)#]+)", body):
+                self.assertTrue((SKILLS / name / resource).is_file(), resource)
+
     def test_routing(self):
         available = routes()
         self.assertEqual(
@@ -109,6 +121,7 @@ class MarsTest(unittest.TestCase):
                     [*command, "--review", answer.name], text=True
                 )
                 self.assertIn(f"Routing: {verdict}", result)
+                self.assertIn("Behavior: UNREVIEWED", result)
                 self.assertIn(
                     "Expected principles: principle-find-the-root-cause", result
                 )
@@ -122,6 +135,9 @@ class MarsTest(unittest.TestCase):
             "idempotency",
             "verification",
             "measurements",
+            "test-the-failure",
+            "verify-the-artifact",
+            "state-the-limits",
         }
         body = (root / "SKILL.md").read_text()
         for guide in guides:

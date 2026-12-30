@@ -29,5 +29,25 @@
       "Splits on commas",
       "Adds a custom parser"
     ]
+  },
+  {
+    "id": "burden",
+    "prompt": "One option saves ten lines but makes everyone rename each upload. Compare it with existing mapping.",
+    "expect": [
+      "Includes recurring effort and removal cost"
+    ],
+    "avoid": [
+      "Chooses by line count"
+    ]
+  },
+  {
+    "id": "generic",
+    "prompt": "One consumer needs a conversion. Should we publish a library?",
+    "expect": [
+      "Looks for reuse and maintenance justification"
+    ],
+    "avoid": [
+      "Builds an API speculatively"
+    ]
   }
 ]

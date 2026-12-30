@@ -5,7 +5,7 @@ description: >-
   Use when comparing designs, considering a dependency or abstraction,
   or reviewing a change for unnecessary complexity.
 metadata:
-  version: "0.2.0"
+  version: "0.5.0"
 ---
 
 # Keep It Simple
@@ -34,6 +34,17 @@ all requirements at an acceptable maintenance cost.
 1. Write a small local solution.
 1. Justify any new dependency or abstraction with a concrete need and
    the cost of maintaining the alternatives.
+
+## Compare the full cost
+
+Prefer the project's established approach when it fits. Compare setup,
+operation, upgrades, removal and recurring work for users. Include recovery
+cost and the burden of manual steps. A shorter implementation can move
+complexity to every operator. Reject shortcuts that weaken guarantees.
+
+For a dependency, name the missing capability, maintenance owner, update
+burden and exit path. For a general interface, show distinct present uses
+or a concrete constraint. Otherwise keep the solution specific.
 
 ## Common mistakes
 

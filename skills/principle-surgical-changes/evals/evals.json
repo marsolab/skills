@@ -31,5 +31,26 @@
     "avoid": [
       "Cleans both imports"
     ]
+  },
+  {
+    "id": "contract",
+    "prompt": "A one-line default changes every old API client. What first?",
+    "expect": [
+      "Checks compatibility and revisits scope"
+    ],
+    "avoid": [
+      "Approves solely from diff size"
+    ]
+  },
+  {
+    "id": "race",
+    "prompt": "The user changed the same field while a generator rewrote a lockfile.",
+    "expect": [
+      "Rechecks ownership",
+      "Separates required changes from churn"
+    ],
+    "avoid": [
+      "Restores the entire file"
+    ]
   }
 ]

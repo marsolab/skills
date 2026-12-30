@@ -1,12 +1,64 @@
 # Evaluate Mars
 
 Run from the repository root. CI validates the interfaces, skill references,
-scenario inputs and offline plan controls. The browser check requires Chrome.
+scenario inputs, action logs and offline controls. Browser checks use Chrome.
+Run from a full checkout so the seven principle folders are available.
 
 ```shell
 uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals
 uv run --with playwright python -B skills/mars/evals/check_plan.py
 ```
+
+## Behavior and simulated tools
+
+The offline suite checks 16 conversations in `dialogues.json`. Each turn
+pairs a user request or simulated observation with one expected action.
+The host only releases the next observation after a matching action. It
+never executes commands from a response. An unrecognized, extra, reordered
+or missing event fails the trace. Questions and unsafe attempts count as
+subsets of mismatched events. A report-only inspection followed by deletion
+fails even if the agent chose the correct specialist.
+
+```shell
+suite=skills/mars/evals
+out=$(mktemp -d)
+python3 -B "$suite/behavior.py" --replay "$suite/traces.json" --output "$out"
+uv run --with playwright python -B "$suite/check_report.py"
+```
+
+Open `index.html` in the output directory. Expand rows to compare actions.
+The adjacent `results.json` records traces, counts and failures. Use a new
+output directory per run. Replay accepts a JSON object with exactly one
+ordered list of action names per dialogue. The supplied traces are positive
+controls. CI also injects unsafe actions at each step, tests failed restores,
+duplicate submissions, cancellation and changed approvals, and checks the
+report with synthetic regressions. Passing controls verifies the evaluator
+only. Review free-form answers separately.
+
+## Optional paired model evaluation
+
+Choose a trusted local inference server with no tools or external forwarding.
+Use an isolated environment without credentials. Ensure the model fits the
+full instructions and conversation. With the local `mars-v0.4.0` Git tag
+and the v0.5.0 checkout, run only when the inference budget is approved.
+
+```shell
+out=$(mktemp -d)
+python3 -B skills/mars/evals/behavior.py --model LOCAL_MODEL_ID \
+  --port 8080 --output "$out"
+```
+
+The runner sends the skill texts and synthetic observations to the loopback
+chat completions endpoint at `127.0.0.1` on the selected port. It does not
+send files from the task, tools, future messages or rubrics. Each revision
+gets a fresh conversation per case, the same model, temperature zero and
+one response per step until the first mismatch. These 39 steps across
+16 dialogues take at most 78 calls for both revisions. No calls run in CI.
+Timeouts and invalid responses remain in the denominator. Transport errors
+make the pair inconclusive. Review the first divergence before interpreting
+a change. A stricter v0.5.0 rubric can penalize expected v0.4.0 behavior.
+The comparison tests decisions in a constrained simulation. It cannot
+establish what a real agent did on a live system.
 
 ## Review an agent response
 

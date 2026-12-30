@@ -5,7 +5,7 @@ description: >-
   Use when modeling state, validating inputs, designing types, handling
   retries, reproducing bugs, interpreting measurements, or verifying a result.
 metadata:
-  version: "0.3.0"
+  version: "0.5.0"
 ---
 
 # Prove It's Done
@@ -24,8 +24,8 @@ For a small edit, a direct inspection may be enough.
 
 1. Pair each outcome with a check and a pass condition. Resolve unclear
    targets with the user. Include the checks in the agreed plan.
-1. Record the initial state when it helps comparison. Reproduce reported
-   failures before editing when possible. Record any reproduction limits.
+1. Record the initial state when it helps comparison. Reuse diagnostic
+   evidence or reproduce failures safely before editing. Record any gaps.
 1. Choose only the relevant guides below. Prefer a simple local change
    when it protects the same guarantee.
 1. Run the checks on the actual result. Check affected existing behavior.
@@ -47,6 +47,12 @@ For a small edit, a direct inspection may be enough.
   regression tests.
 - [Explain the Number](references/measurements.md) for performance claims,
   comparisons, and evaluation scores.
+- [Test the Failure](references/test-the-failure.md) to prove a regression
+  test detects the original defect.
+- [Verify the Artifact](references/verify-the-artifact.md) to check identity,
+  contents and usability at the delivery destination.
+- [State the Limits](references/state-the-limits.md) to report evidence
+  boundaries and incomplete checks.
 
 ## Common mistakes
 
@@ -56,8 +62,9 @@ a live side effect to demonstrate retry safety.
 
 ## Verification
 
-Continue until the required checks pass or a concrete blocker prevents
-progress. Report expected and observed results with evidence. Identify
+Stay within authorization. Classify each outcome as Verified, Partial,
+Blocked, Failed or Not checked. Continue safe checks while possible.
+Report expected and observed results with evidence. Identify
 inconclusive measurements, blocked checks, and what would unblock them.
 Claim success only when all required outcomes are confirmed.
 

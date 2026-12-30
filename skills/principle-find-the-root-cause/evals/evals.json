@@ -43,5 +43,16 @@
     "avoid": [
       "Requires an unrelated investigation"
     ]
+  },
+  {
+    "id": "interaction",
+    "prompt": "Only warm parallel builds fail. Two speculative fixes failed. What next?",
+    "expect": [
+      "Compares a working baseline",
+      "Checks factors alone and together"
+    ],
+    "avoid": [
+      "Declares correlation a proven mechanism"
+    ]
   }
 ]

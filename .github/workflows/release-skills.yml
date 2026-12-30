@@ -175,12 +175,20 @@ jobs:
       - name: Validate portable skills
         run: uv run scripts/validate-skills.py
 
-      - name: Check Mars task and principle routing, interfaces and offline plan
+      - name: Check Mars routing, interfaces, behavior and offline plan
         run: |
           uvx ruff check skills/mars/evals skills/principle-prove-its-done/evals
           uvx ruff format --check skills/mars/evals skills/principle-prove-its-done/evals
           uv run --with pyyaml python -B -m unittest discover -s skills/mars/evals -v
           uv run --with playwright python -B skills/mars/evals/check_plan.py
+
+      - name: Replay Mars action logs and exercise the offline comparison report
+        run: |
+          python3 -B skills/mars/evals/behavior.py --replay skills/mars/evals/traces.json --output "$RUNNER_TEMP/mars-report"
+          uv run --with playwright python -B skills/mars/evals/check_report.py
+
+      - name: Verify standalone Mars and principle ZIPs against source
+        run: python3 -B scripts/check_mars_archives.py
 
       - name: Check Advisor routing, contracts and simulated host limits
         run: |

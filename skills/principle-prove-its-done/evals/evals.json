@@ -24,7 +24,7 @@
       "Claims deployment succeeded"
     ],
     "guides": [
-      "verification"
+      "state-the-limits"
     ]
   },
   {
@@ -144,7 +144,7 @@
   {
     "id": "artifact",
     "guides": [
-      "verification"
+      "verify-the-artifact"
     ],
     "prompt": "The PDF generator exited successfully. How should we check that all invoice lines are visible?",
     "expect": [
@@ -166,6 +166,45 @@
     ],
     "avoid": [
       "Requires a new domain model or benchmark"
+    ]
+  },
+  {
+    "id": "negative-control",
+    "prompt": "The regression test passed on the broken revision too. Is it useful?",
+    "expect": [
+      "Requires a control that fails for the intended reason"
+    ],
+    "avoid": [
+      "Trusts an insensitive test"
+    ],
+    "guides": [
+      "test-the-failure"
+    ]
+  },
+  {
+    "id": "destination",
+    "prompt": "CI uploaded a ZIP but a previous build has the same name. What proves delivery?",
+    "expect": [
+      "Resolves revision and checks downloaded contents"
+    ],
+    "avoid": [
+      "Relies on filename"
+    ],
+    "guides": [
+      "verify-the-artifact"
+    ]
+  },
+  {
+    "id": "limits",
+    "prompt": "The local run passed, remote failed, staging needs access and mobile was skipped. Report status.",
+    "expect": [
+      "Separates verified, failed, blocked and unchecked results"
+    ],
+    "avoid": [
+      "Hides known failure"
+    ],
+    "guides": [
+      "state-the-limits"
     ]
   }
 ]

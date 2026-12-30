@@ -162,6 +162,9 @@ def main():
                             "Expected principles:",
                             ", ".join(case["principles"]) or "none",
                         )
+                print(
+                    "Behavior: UNREVIEWED. Check the rubric and actual actions separately."
+                )
                 for field in ("expect", "avoid"):
                     for item in case[field]:
                         print(f"[ ] {field}: {item}")

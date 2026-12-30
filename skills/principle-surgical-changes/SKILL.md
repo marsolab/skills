@@ -5,7 +5,7 @@ description: >-
   editing a working tree, when making a focused fix, and when reviewing
   a diff for unrelated changes.
 metadata:
-  version: "0.2.0"
+  version: "0.5.0"
 ---
 
 # Surgical Changes
@@ -28,6 +28,21 @@ Use before editing, while making changes, and during the final review.
    task, clarify ownership before replacing them.
 1. Remove unused code and imports made obsolete by your changes. Mention
    unrelated issues separately and leave them untouched.
+
+## Check impact beyond the diff
+
+Trace callers, readers and writers before changing defaults, public APIs,
+serialized data or storage. Test old consumers when compatibility matters.
+Stop and replan if the impact exceeds the approved scope.
+
+Re-read affected lines just before writing and compare them with the
+baseline. Keep concurrent changes. Reapply your patch to the new state
+only when intent is clear. Pause overlapping edits when it is uncertain.
+
+Regenerate outputs with the project's tool only when the input changed
+or the task requires it. Review lockfile and generated changes against
+their inputs. Separate required updates from incidental tool churn.
+Inspect staged, unstaged and untracked changes again before delivery.
 
 ## Common mistakes
 

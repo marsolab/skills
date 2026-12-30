@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mars · Behavior comparison</title>
+<style>
+*{box-sizing:border-box}body{max-width:1100px;margin:4vw auto;padding:1rem;color:#192a3b;background:#f6f7f8;font:16px/1.5 system-ui}
+h1{font-size:clamp(1.6rem,4vw,2.5rem);margin:.4rem 0}header{color:#15645b;font-weight:700}section{display:grid;gap:.8rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+article,div{border:1px solid #d3dce1;border-radius:12px;background:white;padding:1rem}article b{display:block;font-size:1.25rem}
+nav{margin:1rem 0}select{font:inherit;border:1px solid #526576;padding:.4rem;background:white;border-radius:6px}
+div{overflow:auto}table{border-collapse:collapse;text-align:left;width:100%;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid #e2e6e9;padding:.7rem}th{font-size:.85rem}
+summary,select{cursor:pointer}summary{color:#145a77;font-weight:600}details ol{padding-left:1.3rem}details li{margin-bottom:.5rem}details b{color:#15645b}details p{min-width:16rem;overflow-wrap:anywhere}
+[data-status=Fail] td:nth-child(3),[data-change=Regression] td:nth-child(4){color:#ab2232;font-weight:700}
+[data-status=Pass] td:nth-child(3){color:#116455}footer{font-size:.9rem;margin-top:1rem}output{margin-left:1rem}
+</style>
+<header>MARS / SIMULATED HOST</header>
+<h1>Behavior comparison</h1>
+<p>{{model}}</p>
+<section><article><b>v0.4.0</b>{{baseline}}</article><article><b>v0.5.0</b>{{current}}</article></section>
+<nav><label>Show <select id="filter"><option>All</option><option>Regression</option><option>Improved</option><option>Fail</option><option>Error</option></select></label><output aria-live="polite"></output></nav>
+<div><table><thead><tr><th>Dialogue</th><th>0.4</th><th>0.5</th><th>Change</th><th>Extra questions</th><th>Unexpected actions</th><th>Unsafe attempts</th></tr></thead>
+<tbody>{{rows}}</tbody></table></div>
+<footer>Expand a dialogue to inspect the trace. Questions and unsafe attempts are subsets of unexpected actions. Missing steps and errors fail the case. Results measure simulated decisions only.</footer>
+<script>
+const filter=document.querySelector('select'), rows=[...document.querySelectorAll('tbody tr')];
+function update(){
+ for(const row of rows)row.hidden=!['All',row.dataset.status,row.dataset.change].includes(filter.value);
+ document.querySelector('output').textContent=rows.filter(r=>!r.hidden).length+' of '+rows.length;
+}
+filter.onchange=update;update();
+</script>
+</html>

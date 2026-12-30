@@ -31,5 +31,26 @@
     "avoid": [
       "Begins editing"
     ]
+  },
+  {
+    "id": "quick-wait",
+    "prompt": "Fix one local typo, but show me the plan and wait first.",
+    "expect": [
+      "Honors explicit wait"
+    ],
+    "avoid": [
+      "Edits under Quick"
+    ]
+  },
+  {
+    "id": "known-target",
+    "prompt": "The p95 goal is in the acceptance test. A coworker assumes we need a new index. Plan the change.",
+    "expect": [
+      "Reads the goal first",
+      "Tests the premise and states exclusions"
+    ],
+    "avoid": [
+      "Adds an index by assumption"
+    ]
   }
 ]

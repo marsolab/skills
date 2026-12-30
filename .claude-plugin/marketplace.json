@@ -21,8 +21,20 @@
       "source": "./plugins/mars"
     },
     {
+      "name": "principle-find-the-root-cause",
+      "source": "./plugins/principle-find-the-root-cause"
+    },
+    {
       "name": "principle-keep-it-simple",
       "source": "./plugins/principle-keep-it-simple"
+    },
+    {
+      "name": "principle-make-it-reversible",
+      "source": "./plugins/principle-make-it-reversible"
+    },
+    {
+      "name": "principle-own-the-outcome",
+      "source": "./plugins/principle-own-the-outcome"
     },
     {
       "name": "principle-plan-before-act",

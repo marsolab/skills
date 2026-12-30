@@ -1,0 +1,4 @@
+interface:
+  display_name: "Find the Root Cause"
+  short_description: "Test competing explanations for a failure"
+  default_prompt: "Use $principle-find-the-root-cause to diagnose this failure and show what evidence would rule out each likely cause."

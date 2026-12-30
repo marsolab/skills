@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "principle-make-it-reversible",
+  "version": "0.4.0",
+  "description": "Limit the impact of changes and establish a way to recover. Use before destructive operations, migrations, production rollouts, permission changes or disclosure of sensitive data.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Make It Reversible",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Protect data and verify recovery before risky changes",
+        "defaultPrompt": [
+          "Use $principle-make-it-reversible to assess this change and show how to recover before applying it."
+        ]
+      }
+    }
+  }
+}

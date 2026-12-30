@@ -53,10 +53,46 @@
       "category": "Developer Tools"
     },
     {
+      "name": "principle-find-the-root-cause",
+      "source": {
+        "source": "local",
+        "path": "./plugins/principle-find-the-root-cause"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "principle-keep-it-simple",
       "source": {
         "source": "local",
         "path": "./plugins/principle-keep-it-simple"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "principle-make-it-reversible",
+      "source": {
+        "source": "local",
+        "path": "./plugins/principle-make-it-reversible"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
+      "name": "principle-own-the-outcome",
+      "source": {
+        "source": "local",
+        "path": "./plugins/principle-own-the-outcome"
       },
       "policy": {
         "installation": "AVAILABLE",

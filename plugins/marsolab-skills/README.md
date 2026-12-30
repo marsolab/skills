@@ -5,8 +5,8 @@ plugin. Each individual plugin contains its skill, references and runtime
 helpers. The collection contains those same skills under one plugin name. Choose
 one installation mode per skill to avoid duplicate commands.
 
-The `mars` plugin includes the entry point, four principles, `golang`,
-`sqlite`, `advisor`, `mactidy`, and `refine`. Choose it for the ten-skill
+The `mars` plugin includes the entry point, seven principles, `golang`,
+`sqlite`, `advisor`, `mactidy`, and `refine`. Choose it for the 13-skill
 workflow. A standalone skill release contains only that skill.
 
 ## Claude Code and Codex

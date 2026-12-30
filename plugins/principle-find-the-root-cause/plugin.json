@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "principle-find-the-root-cause",
+  "version": "0.4.0",
+  "description": "Trace a failure to a cause and separate fixes from temporary relief. Use for unexplained regressions, recurring incidents, flaky tests, or a failed check whose cause could change the solution.",
+  "author": {
+    "name": "Marsolab"
+  },
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Find the Root Cause",
+        "developerName": "Marsolab",
+        "category": "Developer Tools",
+        "shortDescription": "Test competing explanations for a failure",
+        "defaultPrompt": [
+          "Use $principle-find-the-root-cause to diagnose this failure and show what evidence would rule out each likely cause."
+        ]
+      }
+    }
+  }
+}

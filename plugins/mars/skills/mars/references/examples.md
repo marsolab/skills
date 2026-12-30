@@ -60,3 +60,22 @@ A reviewer recommends replacing SQLite. The user authorized a query fix
 only. Check the claimed bottleneck with Go and SQLite evidence. Keep a
 database replacement outside the current change. If it is necessary,
 explain why and seek a revised plan. The advisor cannot approve that change.
+
+## An interrupted migration
+
+**Avoid.** Restore an old snapshot over live writes, then mark the incident
+resolved because the job restarted.
+
+**Prefer.** Select SQLite. Use Make It Reversible to protect later writes
+and establish a safe copy. Use Find the Root Cause to isolate where rows
+disappeared. Use Own the Outcome to track the approved recovery job.
+Prove It's Done compares restored records and later writes with the baseline.
+If restoration fails in isolation, stop the live change and report the gap.
+
+## A local typo
+
+**Avoid.** Start an investigation, create a backup procedure and ask whether
+to publish the correction.
+
+**Prefer.** Reuse approval for the exact edit. Apply Surgical Changes and
+verify the diff. No conditional principle or specialist is needed.

@@ -1,0 +1,8 @@
+{
+  "name": "principle-own-the-outcome",
+  "version": "0.4.0",
+  "description": "Carry authorized work through dependent steps and report real blockers. Use for multi-step delivery, monitoring, resuming interrupted work or recovering from a failed dependency within the agreed scope.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

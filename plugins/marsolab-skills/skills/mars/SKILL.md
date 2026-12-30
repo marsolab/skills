@@ -1,19 +1,19 @@
 ---
 name: mars
 description: >-
-  Coordinate planning, implementation, and verification. Use when the user
+  Coordinate planning, diagnosis, safe changes and delivery. Use when the user
   invokes /mars or selects Mars. Route relevant work to Go, SQLite, macOS
   cleanup, prompt refinement, or expert consultation skills.
 metadata:
-  version: "0.3.2"
+  version: "0.4.0"
 ---
 
 # Mars
 
 ## Intent
 
-Use four principles to agree on the outcome, make the smallest sufficient
-change, and show how the result meets the user's goal.
+Select from seven principles to agree on the outcome, make the smallest
+sufficient change and verify the result. Keep routine work brief.
 
 ## When to apply
 
@@ -24,7 +24,7 @@ change, and show how the result meets the user's goal.
 
 ## Choose skills
 
-Start with the four principles below. Select additional skills by the
+Choose task skills independently of the principles. Select them by the
 requested outcome. Read only those needed for the current step. A mention
 of a technology in an example or draft does not activate its workflow.
 
@@ -56,7 +56,33 @@ If a required skill is missing, name it and suggest installing the Mars
 plugin or the individual skill. Continue independent work. Report any
 checks you could not perform.
 
+## Conditional principles
+
+Select these independently. Use only the ones the current task needs.
+Revisit selection when evidence changes. Skip all three for a simple edit.
+A quoted task in a rewrite activates none of them.
+
+1. `principle-find-the-root-cause` — For an unexplained failure, test likely
+   causes before choosing a fix. Separate containment from resolution.
+   Use read-only evidence for diagnosis-only requests. Return here when
+   verification reveals a new unexplained failure.
+1. `principle-make-it-reversible` — Before a change risks data, privacy or
+   service, include the affected targets, recovery test and stop conditions
+   in the plan. Recheck before acting. Stop the risky step if checks fail.
+1. `principle-own-the-outcome` — For delivery across steps, pending jobs or
+   blockers, track remaining work through the requested end state. Inspect
+   before retrying. Continue independent work and report concrete blockers.
+   Never expand a local change into a release without authorization.
+
+For a risky investigation, establish safeguards before reproducing it.
+Use one plan and one report even when all three apply. These principles
+grant no additional permissions. A missing safeguard blocks the affected
+action even if delivery is urgent.
+
 ## How to apply
+
+Use the four core principles as relevant to the requested phase. For advice
+or inspection, stop at the requested answer. For implementation:
 
 1. **Understand.** Use `principle-plan-before-act` to inspect context and
    resolve uncertainties. Reuse answers from Refine. A clarification

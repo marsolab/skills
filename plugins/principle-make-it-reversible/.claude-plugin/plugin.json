@@ -1,0 +1,8 @@
+{
+  "name": "principle-make-it-reversible",
+  "version": "0.4.0",
+  "description": "Limit the impact of changes and establish a way to recover. Use before destructive operations, migrations, production rollouts, permission changes or disclosure of sensitive data.",
+  "author": {
+    "name": "Marsolab"
+  }
+}

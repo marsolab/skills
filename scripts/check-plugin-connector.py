@@ -39,7 +39,14 @@ async def verify(archive: Path, expected: set[str]) -> None:
                     result.content[0].text
                     == (root / "skills" / skill / "SKILL.md").read_text()
                 )
-            for skill in expected & {"golang", "refine", "advisor"}:
+            for skill in expected:
+                if skill not in {
+                    "golang",
+                    "refine",
+                    "advisor",
+                    "mars",
+                } and not skill.startswith("principle-"):
+                    continue
                 directory = root / "skills" / skill
                 guides = sorted((directory / "references").rglob("*.md"))
                 assert guides
@@ -65,10 +72,12 @@ async def main(output: Path) -> None:
     await verify(output / "golang-plugin.zip", {"golang"})
     await verify(output / "refine-plugin.zip", {"refine"})
     await verify(output / "advisor-plugin.zip", {"advisor"})
+    principles = {p.parent.name for p in skills.glob("principle-*/SKILL.md")}
+    for name in sorted(principles):
+        await verify(output / f"{name}-plugin.zip", {name})
     await verify(
         output / "mars-plugin.zip",
-        {"mars", "advisor", "refine", "golang", "sqlite", "mactidy"}
-        | {p.parent.name for p in skills.glob("principle-*/SKILL.md")},
+        {"mars", "advisor", "refine", "golang", "sqlite", "mactidy"} | principles,
     )
     await verify(
         output / "marsolab-skills-plugin.zip",

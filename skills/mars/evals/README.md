@@ -44,6 +44,28 @@ For these cases, `--review` compares the first line of the saved answer
 with the expected skills, ignoring order. Review the reasoning separately.
 CI checks route coverage and the scoring code without calling a model.
 
+## Conditional principles
+
+For `mars/simple-edit`, `mars/incident` and the other conditional cases,
+score two lines. The first names task skills. The second names only the
+conditional principles, using full directory names. For example, a
+diagnosis-only request about an unexplained Go failure could start with
+
+```text
+Skills: golang
+Principles: principle-find-the-root-cause
+```
+
+Use `none` for an empty selection on either line. Order within a line does
+not matter. Missing, extra or duplicate selections fail. Check the reasoning
+separately. The eight combinations include a simple edit and a risky
+investigation that needs follow-through. The rewrite case checks that the
+embedded task stays inactive.
+
+For standalone behavior, try `principle-find-the-root-cause/flaky`,
+`principle-make-it-reversible/restore` and `principle-own-the-outcome/timeout`.
+These use the behavioral rubric without routing headers.
+
 ## Prove It's Done guide selection
 
 Use `principle-prove-its-done/parse` to test combined boundary and type checks.

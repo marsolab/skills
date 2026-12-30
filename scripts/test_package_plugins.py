@@ -69,6 +69,9 @@ class PluginDistributionTest(unittest.TestCase):
                                 "principle-keep-it-simple",
                                 "principle-surgical-changes",
                                 "principle-prove-its-done",
+                                "principle-find-the-root-cause",
+                                "principle-make-it-reversible",
+                                "principle-own-the-outcome",
                             }
                         )
                         workflow = (ROOT / "skills/mars/SKILL.md").read_text()

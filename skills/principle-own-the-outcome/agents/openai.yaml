@@ -1,0 +1,4 @@
+interface:
+  display_name: "Own the Outcome"
+  short_description: "Follow approved work through to a verified result"
+  default_prompt: "Use $principle-own-the-outcome to finish the approved delivery and report what remains unverified."

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Make It Reversible"
+  short_description: "Protect data and verify recovery before risky changes"
+  default_prompt: "Use $principle-make-it-reversible to assess this change and show how to recover before applying it."

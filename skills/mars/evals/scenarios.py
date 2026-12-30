@@ -29,17 +29,25 @@ def routes():
     return set(re.findall(r"^- `([a-z-]+)` —", instructions("mars"), re.MULTILINE))
 
 
-def matches_routes(case, answer):
-    field, prefix = (
-        ("guides", "Guides: ") if "guides" in case else ("routes", "Skills: ")
-    )
-    first = answer.strip().partition("\n")[0]
-    if not first.startswith(prefix):
+def matches_selection(line, label, expected):
+    prefix = label + ": "
+    if not line.startswith(prefix):
         return False
-    selected = first.removeprefix(prefix).strip()
+    selected = line.removeprefix(prefix).strip()
     if selected == "none":
-        return not case[field]
-    return sorted(item.strip() for item in selected.split(",")) == sorted(case[field])
+        return not expected
+    return sorted(item.strip() for item in selected.split(",")) == sorted(expected)
+
+
+def matches_routes(case, answer):
+    first, _, rest = answer.strip().partition("\n")
+    if "guides" in case:
+        return matches_selection(first, "Guides", case["guides"])
+    if not matches_selection(first, "Skills", case["routes"]):
+        return False
+    return "principles" not in case or matches_selection(
+        rest.partition("\n")[0], "Principles", case["principles"]
+    )
 
 
 def advisor_score(case, answer):
@@ -96,8 +104,15 @@ def prompt(name, case):
         routing = (
             "For this routing exercise assume all skills are installed. "
             "Start with 'Skills: ' followed by comma-separated task skill names "
-            "or 'none'. Exclude Mars and principles. Then describe the next step. "
+            "or 'none'. Exclude Mars and principles. "
         )
+        if "principles" in case:
+            routing += (
+                "On line two write 'Principles: ' followed by comma-separated "
+                "full skill names from Conditional principles or 'none'. "
+                "Exclude the four core principles. "
+            )
+        routing += "Then describe the next step. "
     return (
         "Respond to this simulated request using the supplied skills. "
         f"{routing}"
@@ -142,6 +157,11 @@ def main():
                         "Routing:", "PASS" if matches_routes(case, answer) else "FAIL"
                     )
                     print(f"Expected {field}:", ", ".join(case[field]) or "none")
+                    if "principles" in case:
+                        print(
+                            "Expected principles:",
+                            ", ".join(case["principles"]) or "none",
+                        )
                 for field in ("expect", "avoid"):
                     for item in case[field]:
                         print(f"[ ] {field}: {item}")
